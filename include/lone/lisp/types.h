@@ -791,6 +791,24 @@ struct lone_lisp_value lone_lisp_bytes_create(struct lone_lisp *lone,
 struct lone_lisp_value lone_lisp_bytes_create_with_capacity(struct lone_lisp *lone,
 		size_t count, size_t capacity);
 
+/* Ensure capacity for at least count + more bytes.
+ * Grows capacity only if necessary. The heap value
+ * is updated in place, and a NUL byte is written at
+ * count. Leaves the bytes value unchanged if it is
+ * frozen or the memory is not owned by lone.
+ */
+enum lone_lisp_bytes_grow_result {
+	LONE_LISP_BYTES_GROW_SUCCESSFUL = 0,
+	LONE_LISP_BYTES_GROW_TYPE_ERROR,
+	LONE_LISP_BYTES_GROW_FROZEN,
+	LONE_LISP_BYTES_GROW_FOREIGN_MEMORY,
+	LONE_LISP_BYTES_GROW_OVERFLOW,
+};
+
+enum lone_lisp_bytes_grow_result
+lone_lisp_bytes_grow(struct lone_lisp *lone,
+		struct lone_lisp_value bytes, size_t more);
+
 /* ╭───────────────────────┨ LONE LISP INTERPRETER ┠────────────────────────╮
    │                                                                        │
    │    The lone lisp interpreter is composed of all internal state         │
