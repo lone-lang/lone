@@ -1710,6 +1710,7 @@ validate_value:
 			);
 	}
 
+	lone_lisp_bytes_shrink_to_fit(lone, value);
 	heap_value->frozen = true;
 	lone_lisp_machine_push_value(lone, machine, value);
 	return 0;
