@@ -1,0 +1,4 @@
+(import (lone print intercept lambda quote frozen? freeze) (bytes new))
+
+(print (intercept (('type-error (lambda (v) v))) (freeze 5)))
+(print (frozen? (intercept (('type-error (lambda (v c) (c (new 4))))) (freeze 5))))

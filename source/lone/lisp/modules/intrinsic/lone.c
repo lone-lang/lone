@@ -1636,10 +1636,55 @@ LONE_LISP_PRIMITIVE(lone_freeze)
 	struct lone_lisp_value arguments, value;
 	struct lone_lisp_heap_value *heap_value;
 
-	arguments = lone_lisp_machine_pop_value(lone, machine);
+	switch (step) {
+	case 0: /* called with arguments: (value) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new value after signal */
+
+		value = machine->value;
+
+		goto validate_value;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
 
 	if (lone_lisp_list_destructure(lone, arguments, 1, &value)) {
-		/* wrong number of arguments */ linux_exit(-1);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_value:
+
+	if (!lone_lisp_is_bytes(lone, value)) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				value
+			);
 	}
 
 	if (lone_lisp_is_inline_bytes(value)) {
@@ -1648,14 +1693,10 @@ LONE_LISP_PRIMITIVE(lone_freeze)
 		return 0;
 	}
 
-	if (lone_lisp_type_of(value) == LONE_LISP_TAG_BYTES) {
-		heap_value = lone_lisp_heap_value_of(lone, value);
-		heap_value->frozen = true;
-		lone_lisp_machine_push_value(lone, machine, value);
-		return 0;
-	}
-
-	/* not a freezable type */ linux_exit(-1);
+	heap_value = lone_lisp_heap_value_of(lone, value);
+	heap_value->frozen = true;
+	lone_lisp_machine_push_value(lone, machine, value);
+	return 0;
 }
 
 LONE_LISP_PRIMITIVE(lone_is_frozen)

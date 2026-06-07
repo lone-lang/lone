@@ -1,0 +1,4 @@
+(import (lone freeze intercept lambda print quote))
+
+(print (intercept (('arity-error (lambda (v) v))) (freeze b"a" b"b")))
+(print (intercept (('arity-error (lambda (v c) (c '(b"ok"))))) (freeze b"a" b"b")))
