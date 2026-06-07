@@ -745,6 +745,11 @@ struct lone_lisp_value lone_lisp_text_transfer_bytes(struct lone_lisp *lone,
 struct lone_lisp_value lone_lisp_text_copy(struct lone_lisp *lone,
 		unsigned char *text, size_t length);
 
+/* Like lone_lisp_text_copy but trusts the caller's UTF-8 validation.
+ * The bytes must be valid UTF-8 and have exactly this code point count. */
+struct lone_lisp_value lone_lisp_text_copy_validated(struct lone_lisp *lone,
+		unsigned char *text, size_t length, size_t code_point_count);
+
 struct lone_lisp_value lone_lisp_text_from_c_string(struct lone_lisp *lone,
 		char *c_string);
 
