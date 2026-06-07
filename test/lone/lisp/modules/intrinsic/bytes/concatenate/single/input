@@ -1,0 +1,3 @@
+(import (lone print) (bytes concatenate))
+
+(print (concatenate b"a"))

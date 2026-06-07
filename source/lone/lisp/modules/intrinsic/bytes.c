@@ -104,6 +104,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "slice",
 			"bytes_slice", lone_lisp_primitive_bytes_slice, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "concatenate",
+			"bytes_concatenate", lone_lisp_primitive_bytes_concatenate, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1596,5 +1599,30 @@ build_slice:
 	};
 
 	lone_lisp_machine_push_value(lone, machine, lone_lisp_bytes_copy_to_growable(lone, slice));
+	return 0;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (concatenate ...) → bytes                                                   │
+   │                                                                                │
+   │    Join zero or more bytes values into a single                                │
+   │    mutable, growable lone bytes value.                                         │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_concatenate)
+{
+	struct lone_lisp_value arguments, bytes;
+
+	arguments = lone_lisp_machine_pop_value(lone, machine);
+
+	bytes = lone_lisp_bytes_transfer_bytes(
+		lone,
+		lone_lisp_concatenate(lone, arguments, lone_lisp_is_bytes),
+		true
+	);
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
 	return 0;
 }

@@ -1,0 +1,5 @@
+(import (lone print) (bytes concatenate))
+
+(print (concatenate))
+(print (concatenate b"" b""))
+(print (concatenate b"" b"a" b""))

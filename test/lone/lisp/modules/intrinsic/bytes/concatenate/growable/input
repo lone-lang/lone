@@ -1,0 +1,8 @@
+(import (lone print set) (bytes concatenate append))
+
+; concatenate must return a heap-owned growable buffer
+; verify by appending to the result
+
+(set b (concatenate b"ab" b"c"))
+(set b (append b b"d"))
+(print b)
