@@ -1,0 +1,18 @@
+(import (lone print intercept lambda quote) (bytes slice))
+
+; print the invalid end index and resume with a valid one
+
+(print
+  (intercept
+    (('index-error (lambda (v k) (print v) (k 4))))
+    (slice b"hello" 1 99)))
+
+(print
+  (intercept
+    (('index-error (lambda (v k) (print v) (k 3))))
+    (slice b"hello" 1 -1)))
+
+(print
+  (intercept
+    (('index-error (lambda (v k) (print v) (k 5))))
+    (slice b"hello" 3 2)))

@@ -1,0 +1,14 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes slice)
+        (list construct))
+
+(set args (construct b"abc" 1))
+
+(print (intercept (('type-error (lambda (v c)
+                    (print (identical? v args))
+                    (c (construct b"abc" (construct 1 ()))))))
+  (apply slice args)))
+
+(print (intercept (('type-error (lambda (v) (identical? v args))))
+  (intercept (('arity-error (lambda (v c) (c args))))
+    (slice))))

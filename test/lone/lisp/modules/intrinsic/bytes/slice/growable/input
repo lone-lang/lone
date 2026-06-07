@@ -1,0 +1,7 @@
+(import (lone print set) (bytes slice append))
+
+; slice must return growable bytes even when the result fits inline
+
+(set s (slice b"hello" 1 3))
+(set s (append s b"!"))
+(print s)

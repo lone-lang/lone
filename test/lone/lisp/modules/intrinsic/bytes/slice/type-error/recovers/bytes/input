@@ -1,0 +1,9 @@
+(import (lone print intercept lambda quote) (bytes slice))
+
+; handler provides bytes to replace the non-bytes argument
+; slice produces the sub-range between the requested indexes
+
+(print
+  (intercept
+    (('type-error (lambda (v k) (k b"hello"))))
+    (slice 0 1 4)))

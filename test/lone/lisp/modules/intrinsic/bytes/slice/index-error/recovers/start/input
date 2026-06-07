@@ -1,0 +1,13 @@
+(import (lone print intercept lambda quote) (bytes slice))
+
+; print the invalid start index and resume with a valid one
+
+(print
+  (intercept
+    (('index-error (lambda (v k) (print v) (k 1))))
+    (slice b"hello" -1 4)))
+
+(print
+  (intercept
+    (('index-error (lambda (v k) (print v) (k 2))))
+    (slice b"hello" 6)))

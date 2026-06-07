@@ -68,5 +68,6 @@ LONE_LISP_PRIMITIVE(bytes_write_s64be);
 LONE_LISP_PRIMITIVE(bytes_append);
 LONE_LISP_PRIMITIVE(bytes_append_integer);
 LONE_LISP_PRIMITIVE(bytes_from_text);
+LONE_LISP_PRIMITIVE(bytes_slice);
 
 #endif /* LONE_LISP_MODULES_INTRINSIC_BYTES_HEADER */

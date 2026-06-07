@@ -101,6 +101,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "from-text",
 			"bytes_from_text", lone_lisp_primitive_bytes_from_text, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "slice",
+			"bytes_slice", lone_lisp_primitive_bytes_slice, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1355,5 +1358,243 @@ validate_text:
 
 	lone_lisp_machine_push_value(lone, machine,
 			lone_lisp_bytes_copy_to_growable(lone, content));
+	return 0;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (slice bytes start)     → bytes                                             │
+   │    (slice bytes start end) → bytes                                             │
+   │                                                                                │
+   │    Copy the byte range [start, end) into a new lone bytes value.               │
+   │    Indices are byte offsets. End is the bytes count if not specified.          │
+   │    Both indices must lie in [0, count] with start <= end.                      │
+   │    The result is a mutable, growable bytes value.                              │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_slice)
+{
+	struct lone_lisp_value arguments, bytes, start, end;
+	struct lone_bytes content, slice;
+	size_t start_index, end_index;
+	lone_lisp_integer index;
+	bool has_end;
+
+	switch (step) {
+	case 0: /* called with arguments: (bytes start), (bytes start end) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new bytes after signal */
+
+		has_end = lone_lisp_machine_pop_integer(lone, machine);
+		end     = lone_lisp_machine_pop_value(lone, machine);
+		start   = lone_lisp_machine_pop_value(lone, machine);
+		bytes   = machine->value;
+
+		goto validate_bytes;
+
+	case 3: /* resumed with new start index after signal */
+
+		has_end = lone_lisp_machine_pop_integer(lone, machine);
+		end     = lone_lisp_machine_pop_value(lone, machine);
+		bytes   = lone_lisp_machine_pop_value(lone, machine);
+		start   = machine->value;
+
+		goto validate_start;
+
+	case 4: /* resumed with new end index after signal */
+
+		start   = lone_lisp_machine_pop_value(lone, machine);
+		bytes   = lone_lisp_machine_pop_value(lone, machine);
+		end     = machine->value;
+
+		start_index = (size_t) lone_lisp_integer_of(start);
+		content     = lone_lisp_bytes_of(lone, &bytes);
+
+		goto validate_end;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (!lone_lisp_list_destructure(lone, arguments, 2, &bytes, &start)) {
+		has_end = false;
+		end = lone_lisp_nil();
+		goto validate_bytes;
+	}
+
+	if (!lone_lisp_list_destructure(lone, arguments, 3, &bytes, &start, &end)) {
+		has_end = true;
+		goto validate_bytes;
+	}
+
+	/* wrong number of arguments: (slice b), (slice b 0 1 extra) */
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			1,
+			lone_lisp_list_is_proper(lone, arguments)
+				? lone->symbols.tags.arity_error
+				: lone->symbols.tags.type_error,
+			arguments
+		);
+
+validate_bytes:
+
+	if (!lone_lisp_is_bytes(lone, bytes)) {
+		/* bytes not given: (slice {} 0 1) */
+		lone_lisp_machine_push_value(lone, machine, start);
+		lone_lisp_machine_push_value(lone, machine, end);
+		lone_lisp_machine_push_integer(lone, machine, has_end);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				bytes
+			);
+	}
+
+validate_start:
+
+	if (!lone_lisp_is_integer(lone, start)) {
+		/* start is not an integer: (slice b "x") */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, end);
+		lone_lisp_machine_push_integer(lone, machine, has_end);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.type_error,
+				start
+			);
+	}
+
+	index   = lone_lisp_integer_of(start);
+	content = lone_lisp_bytes_of(lone, &bytes);
+
+	if (index < 0) {
+		/* negative indexes not supported: (slice b -1) */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, end);
+		lone_lisp_machine_push_integer(lone, machine, has_end);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.index_error,
+				start
+			);
+	}
+
+	if ((size_t) index > content.count) {
+		/* start past end of bytes: (slice b 10), count < 10 */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, end);
+		lone_lisp_machine_push_integer(lone, machine, has_end);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.index_error,
+				start
+			);
+	}
+
+	start_index = (size_t) index;
+
+	if (!has_end) {
+		end_index = content.count;
+		goto build_slice;
+	}
+
+validate_end:
+
+	if (!lone_lisp_is_integer(lone, end)) {
+		/* end is not an integer: (slice b 0 "x") */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, start);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.type_error,
+				end
+			);
+	}
+
+	index = lone_lisp_integer_of(end);
+
+	if (index < 0) {
+		/* negative indexes not supported: (slice b 0 -1) */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, start);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.index_error,
+				end
+			);
+	}
+
+	if ((size_t) index > content.count) {
+		/* end past end of bytes: (slice b"data" 0 10) */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, start);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.index_error,
+				end
+			);
+	}
+
+	end_index = (size_t) index;
+
+	if (end_index < start_index) {
+		/* end before start: (slice b 5 2) */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, start);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.index_error,
+				end
+			);
+	}
+
+build_slice:
+
+	slice = (struct lone_bytes) {
+		.count   = end_index - start_index,
+		.pointer = content.pointer + start_index
+	};
+
+	lone_lisp_machine_push_value(lone, machine, lone_lisp_bytes_copy_to_growable(lone, slice));
 	return 0;
 }

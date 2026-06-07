@@ -1,0 +1,5 @@
+(import (lone print intercept lambda quote) (bytes slice) (list construct))
+
+(print (intercept (('arity-error (lambda (v) v))) (slice)))
+(print (intercept (('arity-error (lambda (v c) (c (construct b"abc" (construct 1 ())))))) (slice)))
+(print (intercept (('arity-error (lambda (v) v))) (slice b"abc")))
