@@ -1,0 +1,5 @@
+(import (lone freeze frozen? intercept lambda quote print set) (bytes new) (linux auxiliary-vector) (table get))
+
+(set r (get auxiliary-vector 'random))
+(print (frozen? (intercept (('foreign-memory-error (lambda (v c) (c (new 0))))) (freeze r))))
+(print (frozen? r))

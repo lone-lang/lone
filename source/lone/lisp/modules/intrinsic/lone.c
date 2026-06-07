@@ -1694,6 +1694,22 @@ validate_value:
 	}
 
 	heap_value = lone_lisp_heap_value_of(lone, value);
+
+	/* foreign memory is not owned by lone
+	   can theoretically change at any point
+	   which invalidates hashes and table keys
+	   freeze semantics cannot be guaranteed   */
+	if (!heap_value->should_deallocate_bytes) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.foreign_memory_error,
+				value
+			);
+	}
+
 	heap_value->frozen = true;
 	lone_lisp_machine_push_value(lone, machine, value);
 	return 0;

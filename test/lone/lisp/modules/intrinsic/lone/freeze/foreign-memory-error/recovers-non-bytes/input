@@ -1,0 +1,6 @@
+(import (lone print intercept lambda quote set freeze) (linux auxiliary-vector) (table get))
+
+(set r (get auxiliary-vector 'random))
+(print (intercept (('type-error (lambda (v) 'caught-type-error)))
+  (intercept (('foreign-memory-error (lambda (v c) (c 5))))
+    (freeze r))))
