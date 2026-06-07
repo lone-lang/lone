@@ -1,0 +1,5 @@
+(import (lone print intercept lambda quote) (text from-bytes))
+
+; handler receives the invalid bytes value when UTF-8 validation fails
+
+(print (intercept (('invalid-unicode (lambda (v) v))) (from-bytes b"\xff")))

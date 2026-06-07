@@ -1,0 +1,5 @@
+(import (lone print) (text from-bytes) (bytes from-text))
+
+; round-trip: text -> bytes -> text must reproduce the original text
+
+(print (from-bytes (from-text "hello")))

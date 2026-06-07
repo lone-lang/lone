@@ -1,0 +1,8 @@
+(import (lone print set) (text from-bytes code-point-count code-unit-count))
+
+; seven bytes exceed the inline limit so the text stores its code point count
+
+(set s (from-bytes b"a\xc3\xa9\xf0\x9f\x99\x82"))
+(print s)
+(print (code-point-count s))
+(print (code-unit-count s))

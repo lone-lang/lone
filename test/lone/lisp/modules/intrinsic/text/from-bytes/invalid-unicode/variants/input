@@ -1,0 +1,6 @@
+(import (lone print intercept lambda quote) (text from-bytes))
+
+(print (intercept (('invalid-unicode (lambda (v) "overlong"))) (from-bytes b"\xc0\x80")))
+(print (intercept (('invalid-unicode (lambda (v) "surrogate"))) (from-bytes b"\xed\xa0\x80")))
+(print (intercept (('invalid-unicode (lambda (v) "truncated"))) (from-bytes b"\xc2")))
+(print (intercept (('invalid-unicode (lambda (v) "lone continuation byte"))) (from-bytes b"\x80")))

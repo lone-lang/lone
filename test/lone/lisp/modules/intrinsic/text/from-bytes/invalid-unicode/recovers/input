@@ -1,0 +1,9 @@
+(import (lone print intercept lambda quote) (text from-bytes))
+
+; handler provides valid bytes to replace the invalid ones
+; from-bytes produces the text from the replacement
+
+(print
+  (intercept
+    (('invalid-unicode (lambda (v k) (k b"hello"))))
+    (from-bytes b"\xff")))

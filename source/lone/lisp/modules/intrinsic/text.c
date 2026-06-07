@@ -44,6 +44,9 @@ void lone_lisp_modules_intrinsic_text_initialize(struct lone_lisp *lone)
 	lone_lisp_module_export_primitive(lone, module, "from-code-point",
 			"text_from_code_point", lone_lisp_primitive_text_from_code_point, module, flags);
 
+	lone_lisp_module_export_primitive(lone, module, "from-bytes",
+			"text_from_bytes", lone_lisp_primitive_text_from_bytes, module, flags);
+
 	lone_lisp_module_export_primitive(lone, module, "slice",
 			"text_slice", lone_lisp_primitive_text_slice, module, flags);
 }
@@ -551,6 +554,104 @@ check_integer:
 
 	lone_lisp_machine_push_value(lone, machine,
 			lone_lisp_text_copy(lone, encoded.bytes, encoded.bytes_written));
+	return 0;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (from-bytes b) → text                                                       │
+   │                                                                                │
+   │    Validate bytes as UTF-8 and copy them into a text value.                    │
+   │                                                                                │
+   │    Resumable signals:                                                          │
+   │        ◦ type-error         if the argument is not a bytes value               │
+   │        ◦ invalid-unicode    if the bytes are not valid UTF-8                   │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(text_from_bytes)
+{
+	struct lone_lisp_value arguments, bytes;
+	struct lone_unicode_utf8_validation_result validation;
+	struct lone_bytes content;
+
+	switch (step) {
+	case 0: /* called with arguments: (bytes) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto destructure;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+		goto destructure;
+
+	case 2: /* resumed with new bytes value after signal */
+
+		bytes = machine->value;
+
+		goto check_bytes;
+
+	default:
+		__builtin_trap();
+	}
+
+destructure:
+
+	if (lone_lisp_list_destructure(lone, arguments, 1, &bytes)) {
+		/* wrong number of arguments: (from-bytes), (from-bytes b extra) */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+check_bytes:
+
+	if (!lone_lisp_is_bytes(lone, bytes)) {
+		/* bytes not given: (from-bytes "text") */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				bytes
+			);
+	}
+
+	content    = lone_lisp_bytes_of(lone, &bytes);
+	validation = lone_unicode_utf8_validate(content);
+
+	if (!validation.valid) {
+		/* invalid UTF-8: (from-bytes b"\x80") */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.invalid_unicode,
+				bytes
+			);
+	}
+
+	lone_lisp_machine_push_value(
+		lone,
+		machine,
+		lone_lisp_text_copy_validated(
+			lone,
+			content.pointer,
+			content.count,
+			validation.code_point_count
+		)
+	);
 	return 0;
 }
 
