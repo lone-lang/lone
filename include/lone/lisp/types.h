@@ -951,6 +951,7 @@ struct lone_lisp {
 			struct lone_lisp_value generator_exhausted;
 			struct lone_lisp_value generator_reentry;
 			struct lone_lisp_value iteration_invalidated;
+			struct lone_lisp_value foreign_memory_error;
 		} tags;
 	} symbols;
 };
