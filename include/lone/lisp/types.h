@@ -809,6 +809,13 @@ enum lone_lisp_bytes_grow_result
 lone_lisp_bytes_grow(struct lone_lisp *lone,
 		struct lone_lisp_value bytes, size_t more);
 
+/* Tightens a heap bytes value's capacity to a count + 1 allocation.
+ * Does nothing if count already matches capacity, is inline or refers
+ * to foreign memory.
+ */
+void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone,
+		struct lone_lisp_value bytes);
+
 /* ╭───────────────────────┨ LONE LISP INTERPRETER ┠────────────────────────╮
    │                                                                        │
    │    The lone lisp interpreter is composed of all internal state         │

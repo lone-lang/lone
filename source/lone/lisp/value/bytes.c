@@ -93,6 +93,38 @@ lone_lisp_bytes_grow(struct lone_lisp *lone, struct lone_lisp_value bytes, size_
 	return LONE_LISP_BYTES_GROW_SUCCESSFUL;
 }
 
+void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone, struct lone_lisp_value bytes)
+{
+	struct lone_lisp_heap_value *actual;
+	unsigned char *new_pointer;
+	size_t count, capacity;
+
+	if (!lone_lisp_is_bytes(lone, bytes)) { return; }
+	if (lone_lisp_is_inline_bytes(bytes)) { return; }
+
+	actual = lone_lisp_heap_value_of(lone, bytes);
+
+	if (!actual->should_deallocate_bytes) { return; }
+
+	count    = actual->as.bytes.data.count;
+	capacity = actual->as.bytes.capacity;
+
+	if (capacity == count) { return; }
+
+	new_pointer = lone_memory_reallocate(
+		lone->system,
+		actual->as.bytes.data.pointer,
+		capacity + 1, 1,
+		count + 1, 1,
+		1,
+		LONE_MEMORY_ALLOCATION_FLAGS_NONE
+	);
+
+	actual->as.bytes.data.pointer = new_pointer;
+	actual->as.bytes.capacity     = count;
+	new_pointer[count]            = '\0';
+}
+
 struct lone_lisp_value lone_lisp_bytes_create(struct lone_lisp *lone, size_t count)
 {
 	return lone_lisp_bytes_create_with_capacity(lone, count, count);
