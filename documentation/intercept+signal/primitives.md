@@ -20,7 +20,8 @@ The `present` boolean tells the caller
 whether or not a value was returned.
 If `true`, the `lone_lisp_value` is
 valid and can be safely consumed.
-If `false`, the value is undefined.
+If `false`, the value is undefined
+unless the function specifies otherwise.
 Functions may initialize it
 but are not required to.
 
@@ -48,12 +49,13 @@ The return value must be returned by the calling primitive
 to the machine. The `step` parameter selects between two
 control-flow modes: abandon and resume.
 
-## Abandoning
+### Abandoning
 
 Passing `-2` causes the machine to tail apply the `signal`
-primitive in the caller's context. The calling primitive's
-step frame is discarded along with any partial state it
-had pushed to the stack. The primitive cannot be resumed.
+primitive in the caller's context. The calling primitive
+must first pop any partial state it had pushed to the stack.
+The primitive cannot be resumed.
+
 If signal captures a continuation and it is later called,
 it will cause the primitive itself to return the value
 passed to the continuation.
@@ -88,6 +90,13 @@ so `each` abandons with `iteration-invalidated`. A handler recovers
 by re-calling `each` on the reordered table. A continuation, if
 captured and resumed, returns its value as the result of `each`.
 
+By the time [`each`](../../source/lone/lisp/modules/intrinsic/table.c)
+checks the generation, it has already popped the table,
+the function, the index and the saved generation.
+
+    return lone_lisp_signal_emit(lone, machine, -2,
+            lone->symbols.tags.iteration_invalidated, table);
+
 ### Resuming
 
 Passing a positive step value makes the machine
@@ -102,24 +111,34 @@ stored in `machine->value`. This enables primitives
 to recover from errors when the handler provides a
 substitute value.
 
+The machine saves the step number, the primitive and
+the environment. The primitive itself has to save
+whatever else it'll need.
+
     case 0:
+
+        arguments = lone_lisp_machine_pop_value(lone, machine);
+        /* Destructure arguments into partial and argument. */
+
     validate_and_consume:
 
         optional = succeed_or_fail(argument);
 
         if (!optional.present) {
             lone_lisp_machine_push_value(lone, machine, partial);
-            return lone_lisp_signal_emit(lone, machine, 1, tag, value);
+            return lone_lisp_signal_emit(lone, machine, 1, tag, argument);
         }
 
         actual = optional.value;
 
-        /* Consume value... */
+        /* Consume the value and push the result. */
+
+        return 0;
 
     case 1: /* Resumed via continuation... */
 
         partial = lone_lisp_machine_pop_value(lone, machine);
-        actual = machine->value;
+        argument = machine->value;
 
         goto validate_and_consume;
 
@@ -132,7 +151,11 @@ A typical recovery pattern:
  1. Allocates the next unused step number for the resume case
  2. Saves any primitive state on the stack before emitting the signal
  3. Has the resume case unpack that state plus `machine->value`
-    3.1. Then `goto`s the original code to revalidate the substitute
+ 4. Then `goto`s the original code to revalidate the substitute
+
+This example suspends the primitive due to an unacceptable argument
+and signals the error tag to the caller, who may then resume
+the primitive with a new replacement argument:
 
     case 0:
 
@@ -161,13 +184,12 @@ both successful recovery and repeated failure uniformly.
 ### The step argument
 
 Currently, the `step` argument must be either `-2`
-or a positive integer. The values `0`, `-1`,
-and other negatives produce undefined behavior.
+or a positive integer. For a positive step,
+`lone_lisp_signal_emit` sets `machine->step` to `APPLY`.
 
 `0` would be interpreted as "primitive done, result on stack top".
 Negatives other than `-2` would be interpreted as tail return with
 `machine->expression`. Neither is meaningful for signal emission.
-A `LONE_DEBUG` build rejects invalid steps at the call site.
 
 ### Tags
 
