@@ -1,0 +1,4 @@
+(import (lone print quote) (bytes concatenate))
+
+(print (concatenate b"foo" 'bar))
+(print (concatenate 'alphabet))

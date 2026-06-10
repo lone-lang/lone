@@ -1,0 +1,8 @@
+(import (lone print quote set) (bytes append concatenate new))
+
+(set b (append (new 0) b"ab"))
+(set result (concatenate b "cd" 'ef))
+
+(print result)
+(print (append result b"gh"))
+(print b)

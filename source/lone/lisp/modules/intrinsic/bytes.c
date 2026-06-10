@@ -1228,8 +1228,13 @@ build_slice:
    │                                                                                │
    │    (concatenate ...) → bytes                                                   │
    │                                                                                │
-   │    Join zero or more bytes values into a single                                │
-   │    mutable, growable lone bytes value.                                         │
+   │    Concatenate the underlying bytes of zero or more values.                    │
+   │    Inputs can be bytes, texts or symbols. Returns a new mutable,               │
+   │    growable lone bytes value.                                                  │
+   │                                                                                │
+   │    Examples:                                                                   │
+   │                                                                                │
+   │        (concatenate b"ab" "cd" 'ef) → b"abcdef"                                │
    │                                                                                │
    ╰────────────────────────────────────────────────────────────────────────────────╯ */
 
@@ -1241,7 +1246,7 @@ LONE_LISP_PRIMITIVE(bytes_concatenate)
 
 	bytes = lone_lisp_bytes_transfer_bytes(
 		lone,
-		lone_lisp_concatenate(lone, arguments, lone_lisp_is_bytes),
+		lone_lisp_concatenate(lone, arguments, lone_lisp_has_bytes),
 		true
 	);
 

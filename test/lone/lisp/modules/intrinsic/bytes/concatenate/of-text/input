@@ -1,0 +1,5 @@
+(import (lone print) (bytes concatenate))
+
+(print (concatenate b"foo" "bar"))
+(print (concatenate "ab" b"cd"))
+(print (concatenate "café\0xyz"))
