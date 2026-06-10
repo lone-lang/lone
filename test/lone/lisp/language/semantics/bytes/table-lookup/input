@@ -1,9 +1,9 @@
-(import (lone freeze print set) (bytes new write-u8) prefixed (table set get))
+(import (lone freeze print set quote) (bytes new write-scalar) prefixed (table set get))
 
 (set b (new 3))
-(write-u8 b 0 97)
-(write-u8 b 1 98)
-(write-u8 b 2 99)
+(write-scalar b 'u8 0 97)
+(write-scalar b 'u8 1 98)
+(write-scalar b 'u8 2 99)
 (freeze b)
 
 (set t {})

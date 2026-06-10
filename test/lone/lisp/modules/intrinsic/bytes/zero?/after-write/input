@@ -1,17 +1,17 @@
-(import (lone print set) (bytes new zero? write-u8 write-u32))
+(import (lone print set quote) (bytes new zero? write-scalar))
 
 (set memory (new 8))
 
 (print (zero? memory))
 
-(write-u8 memory 0 1)
+(write-scalar memory 'u8 0 1)
 (print (zero? memory))
 
-(write-u8 memory 0 0)
+(write-scalar memory 'u8 0 0)
 (print (zero? memory))
 
-(write-u32 memory 4 999)
+(write-scalar memory 'u32 4 999)
 (print (zero? memory))
 
-(write-u32 memory 4 0)
+(write-scalar memory 'u32 4 0)
 (print (zero? memory))

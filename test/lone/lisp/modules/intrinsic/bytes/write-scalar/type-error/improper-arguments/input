@@ -1,0 +1,13 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes new write-scalar)
+        (list construct))
+
+(set b (new 1))
+(set args (construct b (construct 'u8 (construct 0 65))))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print (identical? v args))
+                    (resume (construct b '(u8 0 65))))))
+    (apply write-scalar args)))

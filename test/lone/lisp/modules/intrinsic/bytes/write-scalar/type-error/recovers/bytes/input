@@ -1,0 +1,6 @@
+(import (lone print intercept lambda quote set) (bytes new write-scalar read-scalar))
+
+(set buf (new 4))
+(intercept (('type-error (lambda (v c) (c buf))))
+  (write-scalar "wrong" 'u8 0 88))
+(print (read-scalar buf 'u8 0))

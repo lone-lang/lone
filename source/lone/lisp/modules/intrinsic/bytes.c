@@ -30,38 +30,6 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 	lone_lisp_module_export_primitive(lone, module, "zero?",
 			"bytes_is_zero", lone_lisp_primitive_bytes_is_zero, module, flags);
 
-#define LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(sign, bits, endian) \
-	lone_lisp_module_export_primitive(lone, module, "write-" #sign #bits #endian, \
-			"bytes_write_" #sign #bits #endian, \
-			lone_lisp_primitive_bytes_write_##sign##bits##endian, \
-			module, flags)
-
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 8, /* no endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 8, /* no endianness */);
-
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 16, /* native endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 16, /* native endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 32, /* native endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 32, /* native endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 64, /* native endianness */);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 64, /* native endianness */);
-
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 16, le);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 16, le);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 32, le);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 32, le);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 64, le);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 64, le);
-
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 16, be);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 16, be);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 32, be);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 32, be);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(u, 64, be);
-	LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE(s, 64, be);
-
-#undef LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE
-
 	lone_lisp_module_export_primitive(lone, module, "append",
 			"bytes_append", lone_lisp_primitive_bytes_append, module, flags);
 
@@ -82,6 +50,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "read-scalar",
 			"bytes_read_scalar", lone_lisp_primitive_bytes_read_scalar, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "write-scalar",
+			"bytes_write_scalar", lone_lisp_primitive_bytes_write_scalar, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -552,8 +523,8 @@ check_s64:
 	return false;
 }
 
-/* caller checks that the value fits and makes room for it */
-static void lone_lisp_bytes_write_integer(unsigned char *pointer,
+/* Caller checks that the value fits the type and that the write is within bounds. */
+static void lone_lisp_bytes_write_scalar(unsigned char *pointer,
 		enum lone_lisp_bytes_integer_type type, lone_lisp_integer value)
 {
 	switch (type) {
@@ -930,253 +901,11 @@ validate_value:
 			);
 	}
 
-	lone_lisp_bytes_write_integer(destination, type_id, lone_lisp_integer_of(value));
+	lone_lisp_bytes_write_scalar(destination, type_id, lone_lisp_integer_of(value));
 
 	lone_lisp_machine_push_value(lone, machine, target);
 	return 0;
 }
-
-/* The writer's truncation round-trip catches values that don't fit the target type
- * but the cast is the identity at 64 bits, so a negative input survives untruncated
- * and silently becomes its unsigned bit pattern. The negative guard is required for
- * u64 specifically. For u8/u16/u32 it is redundant with the round trip but harmless.
- * The signed writers admit any in-range lone integer.
- */
-#define LONE_LISP_BYTES_VALUE_NEGATIVE_GUARD_u (raw) < 0 ||
-#define LONE_LISP_BYTES_VALUE_NEGATIVE_GUARD_s
-
-#define LONE_LISP_BYTES_WRITER_PRIMITIVE(sign, bits, endian)                                       \
-LONE_LISP_PRIMITIVE(bytes_write_##sign##bits##endian)                                              \
-{                                                                                                  \
-	struct lone_lisp_value arguments, bytes, offset, value;                                    \
-	lone_lisp_integer raw;                                                                     \
-	lone_##sign##bits integer;                                                                 \
-	bool success;                                                                              \
-                                                                                                   \
-	switch (step) {                                                                            \
-	case 0:                                                                                    \
-                                                                                                   \
-		arguments = lone_lisp_machine_pop_value(lone, machine);                            \
-                                                                                                   \
-		goto destructure;                                                                  \
-                                                                                                   \
-	case 1: /* resumed with a replacement arguments list from arity-error */                   \
-                                                                                                   \
-		arguments = machine->value;                                                        \
-                                                                                                   \
-		goto destructure;                                                                  \
-                                                                                                   \
-	case 2: /* resumed with a replacement bytes from type-error or frozen-error */             \
-                                                                                                   \
-		bytes = machine->value;                                                            \
-		value = lone_lisp_machine_pop_value(lone, machine);                                \
-		offset = lone_lisp_machine_pop_value(lone, machine);                               \
-                                                                                                   \
-		goto validate_bytes;                                                               \
-                                                                                                   \
-	case 3: /* resumed with a replacement offset from type-error */                            \
-                                                                                                   \
-		offset = machine->value;                                                           \
-		value = lone_lisp_machine_pop_value(lone, machine);                                \
-		bytes = lone_lisp_machine_pop_value(lone, machine);                                \
-                                                                                                   \
-		goto validate_offset_type;                                                         \
-                                                                                                   \
-	case 4: /* resumed with a replacement value from type-error */                             \
-                                                                                                   \
-		value = machine->value;                                                            \
-		offset = lone_lisp_machine_pop_value(lone, machine);                               \
-		bytes = lone_lisp_machine_pop_value(lone, machine);                                \
-                                                                                                   \
-		goto validate_value_type;                                                          \
-                                                                                                   \
-	case 5: /* resumed with a replacement offset from index-error */                           \
-                                                                                                   \
-		offset = machine->value;                                                           \
-		value = lone_lisp_machine_pop_value(lone, machine);                                \
-		bytes = lone_lisp_machine_pop_value(lone, machine);                                \
-                                                                                                   \
-		goto validate_offset_range;                                                        \
-                                                                                                   \
-	case 6: /* resumed with a replacement value from range-error */                            \
-                                                                                                   \
-		value = machine->value;                                                            \
-		offset = lone_lisp_machine_pop_value(lone, machine);                               \
-		bytes = lone_lisp_machine_pop_value(lone, machine);                                \
-                                                                                                   \
-		goto validate_value_range;                                                         \
-                                                                                                   \
-	default:                                                                                   \
-		break;                                                                             \
-	}                                                                                          \
-                                                                                                   \
-	linux_exit(-1);                                                                            \
-                                                                                                   \
-destructure:                                                                                       \
-                                                                                                   \
-	if (lone_lisp_list_destructure(lone, arguments, 3, &bytes, &offset, &value)) {             \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				1,                                                                 \
-				lone->symbols.tags.arity_error,                                    \
-				arguments                                                          \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-validate_bytes:                                                                                    \
-                                                                                                   \
-	if (!lone_lisp_is_bytes(lone, bytes)) {                                                    \
-		lone_lisp_machine_push_value(lone, machine, offset);                               \
-		lone_lisp_machine_push_value(lone, machine, value);                                \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				2,                                                                 \
-				lone->symbols.tags.type_error,                                     \
-				bytes                                                              \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-validate_offset_type:                                                                              \
-                                                                                                   \
-	if (!lone_lisp_is_integer(lone, offset)) {                                                 \
-		lone_lisp_machine_push_value(lone, machine, bytes);                                \
-		lone_lisp_machine_push_value(lone, machine, value);                                \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				3,                                                                 \
-				lone->symbols.tags.type_error,                                     \
-				offset                                                             \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-validate_value_type:                                                                               \
-                                                                                                   \
-	if (!lone_lisp_is_integer(lone, value)) {                                                  \
-		lone_lisp_machine_push_value(lone, machine, bytes);                                \
-		lone_lisp_machine_push_value(lone, machine, offset);                               \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				4,                                                                 \
-				lone->symbols.tags.type_error,                                     \
-				value                                                              \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-validate_offset_range:                                                                             \
-                                                                                                   \
-	if (lone_lisp_integer_of(offset) < 0) {                                                    \
-		lone_lisp_machine_push_value(lone, machine, bytes);                                \
-		lone_lisp_machine_push_value(lone, machine, value);                                \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				5,                                                                 \
-				lone->symbols.tags.index_error,                                    \
-				offset                                                             \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-validate_value_range:                                                                              \
-                                                                                                   \
-	raw = lone_lisp_integer_of(value);                                                         \
-	/* Narrowing cast: well-defined for unsigned types (modular reduction).                    \
-	 * For signed types, GCC and Clang both guarantee truncation semantics                     \
-	 * which makes the round-trip equality check below a correct range test. */                \
-	integer = (lone_##sign##bits) raw;                                                         \
-                                                                                                   \
-	if (LONE_LISP_BYTES_VALUE_NEGATIVE_GUARD_##sign                                            \
-			(lone_lisp_integer) integer != raw) {                                      \
-		lone_lisp_machine_push_value(lone, machine, bytes);                                \
-		lone_lisp_machine_push_value(lone, machine, offset);                               \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				6,                                                                 \
-				lone->symbols.tags.range_error,                                    \
-				value                                                              \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-	if (lone_lisp_is_frozen(lone, bytes)) {                                                    \
-		lone_lisp_machine_push_value(lone, machine, offset);                               \
-		lone_lisp_machine_push_value(lone, machine, value);                                \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				2,                                                                 \
-				lone->symbols.tags.frozen_error,                                   \
-				bytes                                                              \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-	success = lone_bytes_write_##sign##bits##endian(                                           \
-		lone_lisp_heap_value_of(lone, bytes)->as.bytes.data,                               \
-		lone_lisp_integer_of(offset),                                                      \
-		integer                                                                            \
-	);                                                                                         \
-                                                                                                   \
-	if (!success) {                                                                            \
-		lone_lisp_machine_push_value(lone, machine, bytes);                                \
-		lone_lisp_machine_push_value(lone, machine, value);                                \
-		return                                                                             \
-			lone_lisp_signal_emit(                                                     \
-				lone,                                                              \
-				machine,                                                           \
-				5,                                                                 \
-				lone->symbols.tags.index_error,                                    \
-				offset                                                             \
-			);                                                                         \
-	}                                                                                          \
-                                                                                                   \
-	lone_lisp_machine_push_value(lone, machine, lone_lisp_integer_create(integer));            \
-	return 0;                                                                                  \
-}
-
-
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 8, /* no endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 8, /* no endianness */)
-
-
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 16, /* native endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 16, /* native endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 32, /* native endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 32, /* native endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 64, /* native endianness */)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 64, /* native endianness */)
-
-
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 16, le)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 16, le)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 32, le)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 32, le)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 64, le)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 64, le)
-
-
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 16, be)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 16, be)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 32, be)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 32, be)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(u, 64, be)
-LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 64, be)
-
-#undef LONE_LISP_BYTES_WRITER_PRIMITIVE
-
-
-#undef LONE_LISP_BYTES_VALUE_NEGATIVE_GUARD_s
-#undef LONE_LISP_BYTES_VALUE_NEGATIVE_GUARD_u
-
 
 /* ╭────────────────────────────────────────────────────────────────────────────────╮
    │                                                                                │
@@ -1749,5 +1478,220 @@ offset_error:
 			4,
 			error_tag,
 			offset
+		);
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (write-scalar bytes type offset value) → bytes                              │
+   │                                                                                │
+   │    Writes a scalar of the specified type at the given byte offset.             │
+   │    Returns the modified bytes value.                                           │
+   │                                                                                │
+   │    Example:                                                                    │
+   │        (write-scalar (new 2) 'u16be 0 16706) → b"AB"                           │
+   │                                                                                │
+   │    Resumable signals:                                                          │
+   │        ◦ arity-error         if given too few or too many arguments            │
+   │        ◦ type-error          if the argument list is improper, the type        │
+   │                              is unknown or an operand has the wrong type       │
+   │        ◦ index-error         if the write would exceed the bounds of bytes     │
+   │        ◦ range-error         if the value does not fit the specified type      │
+   │        ◦ frozen-error        if the bytes are frozen                           │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_write_scalar)
+{
+	struct lone_lisp_value arguments, bytes, type, offset, value, error_tag;
+	enum lone_lisp_bytes_integer_type type_id;
+	lone_lisp_integer index, integer;
+	struct lone_bytes content;
+	size_t width;
+
+	switch (step) {
+	case 0: /* called with arguments: (bytes type offset value) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new bytes value after signal */
+
+		value  = lone_lisp_machine_pop_value(lone, machine);
+		offset = lone_lisp_machine_pop_value(lone, machine);
+		type   = lone_lisp_machine_pop_value(lone, machine);
+		bytes  = machine->value;
+
+		goto validate_bytes;
+
+	case 3: /* resumed with new scalar type symbol after signal */
+
+		value  = lone_lisp_machine_pop_value(lone, machine);
+		offset = lone_lisp_machine_pop_value(lone, machine);
+		bytes  = lone_lisp_machine_pop_value(lone, machine);
+		type   = machine->value;
+
+		goto validate_type;
+
+	case 4: /* resumed with new offset after signal */
+
+		value  = lone_lisp_machine_pop_value(lone, machine);
+		type   = lone_lisp_machine_pop_value(lone, machine);
+		bytes  = lone_lisp_machine_pop_value(lone, machine);
+		offset = machine->value;
+
+		goto validate_type;
+
+	case 5: /* resumed with new scalar value after signal */
+
+		offset = lone_lisp_machine_pop_value(lone, machine);
+		type   = lone_lisp_machine_pop_value(lone, machine);
+		bytes  = lone_lisp_machine_pop_value(lone, machine);
+		value  = machine->value;
+
+		goto validate_type;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 4, &bytes, &type, &offset, &value)) {
+		/* wrong number of arguments: (write-scalar b 'u8 0), (write-scalar b 'u8 0 1 extra) */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_bytes:
+
+	if (!lone_lisp_is_bytes(lone, bytes)) {
+		/* bytes not given: (write-scalar "text" 'u8 0 1) */
+		error_tag = lone->symbols.tags.type_error;
+		goto bytes_error;
+	}
+
+validate_type:
+
+	type_id = lone_lisp_bytes_integer_type_for_symbol(type);
+
+	if (type_id == LONE_LISP_BYTES_INTEGER_TYPE_UNKNOWN) {
+		/* unknown scalar type: (write-scalar b 'u17le 0 1) */
+		lone_lisp_machine_push_value(lone, machine, bytes);
+		lone_lisp_machine_push_value(lone, machine, offset);
+		lone_lisp_machine_push_value(lone, machine, value);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.type_error,
+				type
+			);
+	}
+
+	if (!lone_lisp_is_integer(lone, offset)) {
+		/* integer offset not given: (write-scalar b 'u8 "five" 1) */
+		error_tag = lone->symbols.tags.type_error;
+		goto offset_error;
+	}
+
+	index = lone_lisp_integer_of(offset);
+
+	if (index < 0) {
+		error_tag = lone->symbols.tags.index_error;
+		goto offset_error;
+	}
+
+	if (!lone_lisp_is_integer(lone, value)) {
+		/* integer value not given: (write-scalar b 'u8 0 "one") */
+		error_tag = lone->symbols.tags.type_error;
+		goto value_error;
+	}
+
+	integer = lone_lisp_integer_of(value);
+
+	if (!lone_lisp_bytes_integer_type_admits(type_id, integer)) {
+		/* value out of range: (write-scalar b 'u8 0 256) */
+		error_tag = lone->symbols.tags.range_error;
+		goto value_error;
+	}
+
+	if (lone_lisp_is_frozen(lone, bytes)) {
+		error_tag = lone->symbols.tags.frozen_error;
+		goto bytes_error;
+	}
+
+	content = lone_lisp_bytes_of(lone, &bytes);
+	width   = lone_lisp_bytes_integer_type_size(type_id);
+
+	if (!lone_bytes_contains_block(content, (size_t) index, width)) {
+		error_tag = lone->symbols.tags.index_error;
+		goto offset_error;
+	}
+
+	lone_lisp_bytes_write_scalar(content.pointer + index, type_id, integer);
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
+	return 0;
+
+bytes_error:
+
+	/* signal handler could theoretically freeze
+	   the bytes while replacing it or the offset
+	   keep the type symbol for step 2 in both cases */
+	lone_lisp_machine_push_value(lone, machine, type);
+	lone_lisp_machine_push_value(lone, machine, offset);
+	lone_lisp_machine_push_value(lone, machine, value);
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			2,
+			error_tag,
+			bytes
+		);
+
+offset_error:
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
+	lone_lisp_machine_push_value(lone, machine, type);
+	lone_lisp_machine_push_value(lone, machine, value);
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			4,
+			error_tag,
+			offset
+		);
+
+value_error:
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
+	lone_lisp_machine_push_value(lone, machine, type);
+	lone_lisp_machine_push_value(lone, machine, offset);
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			5,
+			error_tag,
+			value
 		);
 }

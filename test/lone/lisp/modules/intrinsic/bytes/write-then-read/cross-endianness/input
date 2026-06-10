@@ -1,13 +1,12 @@
 (import
   (lone print set quote)
   (bytes
-    new read-scalar
-    write-u16le))
+    new read-scalar write-scalar))
 
 (set memory (new 2))
 
 ; write 0x0102 = 258 in little-endian: memory = [02 01]
-(write-u16le memory 0 258)
+(write-scalar memory 'u16le 0 258)
 
 ; read as little-endian: 0x0102 = 258
 (print (read-scalar memory 'u16le 0))

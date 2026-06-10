@@ -1,0 +1,5 @@
+(import (lone print set identical? quote) (bytes new write-scalar))
+
+(set b (new 4))
+(set a (write-scalar b 'u8 0 65))
+(print (identical? a b))

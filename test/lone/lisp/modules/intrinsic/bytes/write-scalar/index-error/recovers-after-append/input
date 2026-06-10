@@ -1,0 +1,11 @@
+(import (lone print set intercept lambda quote) (bytes new append write-scalar))
+
+; the handler makes room for the second byte and retries at the same offset
+
+(set b (new 1))
+(print
+  (intercept
+    (('index-error (lambda (offset resume)
+                     (append b b"\0")
+                     (resume offset))))
+    (write-scalar b 'u16be 0 16706)))

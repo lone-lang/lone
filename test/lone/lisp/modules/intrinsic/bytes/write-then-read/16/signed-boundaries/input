@@ -1,14 +1,13 @@
 (import
   (lone print set quote)
   (bytes
-    new read-scalar
-    write-s16))
+    new read-scalar write-scalar))
 
 (set memory (new 4))
 
-(write-s16 memory 0 -32768)
+(write-scalar memory 's16 0 -32768)
 (print (read-scalar memory 's16 0))
 (print (read-scalar memory 'u16 0))
 
-(write-s16 memory 0 32767)
+(write-scalar memory 's16 0 32767)
 (print (read-scalar memory 's16 0))

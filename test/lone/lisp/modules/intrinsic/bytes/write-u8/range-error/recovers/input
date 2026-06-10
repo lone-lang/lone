@@ -1,6 +1,0 @@
-(import (lone print intercept lambda quote set) (bytes new write-u8 read-scalar))
-
-(set buf (new 4))
-(intercept (('range-error (lambda (v c) (c 44))))
-  (write-u8 buf 0 256))
-(print (read-scalar buf 'u8 0))

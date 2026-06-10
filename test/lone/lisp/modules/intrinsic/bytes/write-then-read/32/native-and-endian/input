@@ -1,45 +1,41 @@
 (import
   (lone print set quote)
   (math /)
-  (bytes
-    new read-scalar
-    write-u32   write-s32
-    write-u32le write-s32le
-    write-u32be write-s32be))
+  (bytes new read-scalar write-scalar))
 
 (set max-bits 32)
 (set memory (new (/ max-bits 8)))
 
-(print (write-u32 memory 0 +4000000000))
+(print (write-scalar memory 'u32 0 +4000000000))
 (print (read-scalar memory 'u32  0))
 (print (read-scalar memory 's32  0))
 
-(print (write-s32 memory 0 -2000000000))
+(print (write-scalar memory 's32 0 -2000000000))
 (print (read-scalar memory 'u32  0))
 (print (read-scalar memory 's32  0))
 
-(print (write-u32le memory 0 +4000000000))
+(print (write-scalar memory 'u32le 0 +4000000000))
 (print memory)
 (print (read-scalar memory 'u32le 0))
 (print (read-scalar memory 's32le 0))
 (print (read-scalar memory 'u32be 0))
 (print (read-scalar memory 's32be 0))
 
-(print (write-s32le memory 0 -2000000000))
+(print (write-scalar memory 's32le 0 -2000000000))
 (print memory)
 (print (read-scalar memory 'u32le 0))
 (print (read-scalar memory 's32le 0))
 (print (read-scalar memory 'u32be 0))
 (print (read-scalar memory 's32be 0))
 
-(print (write-u32be memory 0 +4000000000))
+(print (write-scalar memory 'u32be 0 +4000000000))
 (print memory)
 (print (read-scalar memory 'u32le 0))
 (print (read-scalar memory 's32le 0))
 (print (read-scalar memory 'u32be 0))
 (print (read-scalar memory 's32be 0))
 
-(print (write-s32be memory 0 -2000000000))
+(print (write-scalar memory 's32be 0 -2000000000))
 (print memory)
 (print (read-scalar memory 'u32le 0))
 (print (read-scalar memory 's32le 0))

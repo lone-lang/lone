@@ -1,45 +1,41 @@
 (import
   (lone print set quote)
   (math /)
-  (bytes
-    new read-scalar
-    write-u16   write-s16
-    write-u16le write-s16le
-    write-u16be write-s16be))
+  (bytes new read-scalar write-scalar))
 
 (set max-bits 16)
 (set memory (new (/ max-bits 8)))
 
-(print (write-u16 memory 0 +60000))
+(print (write-scalar memory 'u16 0 +60000))
 (print (read-scalar memory 'u16  0))
 (print (read-scalar memory 's16  0))
 
-(print (write-s16 memory 0 -30000))
+(print (write-scalar memory 's16 0 -30000))
 (print (read-scalar memory 'u16  0))
 (print (read-scalar memory 's16  0))
 
-(print (write-u16le memory 0 +60000))
+(print (write-scalar memory 'u16le 0 +60000))
 (print memory)
 (print (read-scalar memory 'u16le 0))
 (print (read-scalar memory 's16le 0))
 (print (read-scalar memory 'u16be 0))
 (print (read-scalar memory 's16be 0))
 
-(print (write-u16be memory 0 +60000))
+(print (write-scalar memory 'u16be 0 +60000))
 (print memory)
 (print (read-scalar memory 'u16le 0))
 (print (read-scalar memory 's16le 0))
 (print (read-scalar memory 'u16be 0))
 (print (read-scalar memory 's16be 0))
 
-(print (write-s16le memory 0 -30000))
+(print (write-scalar memory 's16le 0 -30000))
 (print memory)
 (print (read-scalar memory 'u16le 0))
 (print (read-scalar memory 's16le 0))
 (print (read-scalar memory 'u16be 0))
 (print (read-scalar memory 's16be 0))
 
-(print (write-s16be memory 0 -30000))
+(print (write-scalar memory 's16be 0 -30000))
 (print memory)
 (print (read-scalar memory 'u16le 0))
 (print (read-scalar memory 's16le 0))

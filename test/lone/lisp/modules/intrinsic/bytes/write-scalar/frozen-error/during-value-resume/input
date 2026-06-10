@@ -1,0 +1,16 @@
+(import (lone print set intercept lambda quote freeze identical?)
+        (bytes new write-scalar))
+
+; replacing the value must still check whether the target is frozen
+
+(set b (new 2))
+(print
+  (intercept
+    (('range-error (lambda (value resume)
+                     (freeze b)
+                     (resume 16706)))
+     ('frozen-error (lambda (bytes resume)
+                      (print (identical? bytes b))
+                      (resume (new 2)))))
+    (write-scalar b 'u16be 0 65536)))
+(print b)

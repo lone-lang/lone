@@ -1,8 +1,8 @@
-(import (lone print set quote) (bytes new write-u8 read-scalar))
+(import (lone print set quote) (bytes new write-scalar read-scalar))
 
 (set b (new 4 16))
 (print b)
-(write-u8 b 0 65)
-(write-u8 b 3 90)
+(write-scalar b 'u8 0 65)
+(write-scalar b 'u8 3 90)
 (print (read-scalar b 'u8 0))
 (print (read-scalar b 'u8 3))

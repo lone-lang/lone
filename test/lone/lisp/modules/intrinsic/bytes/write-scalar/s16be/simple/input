@@ -1,0 +1,3 @@
+(import (lone print quote) (bytes new write-scalar))
+
+(print (write-scalar (new 2) 's16be 0 16706))

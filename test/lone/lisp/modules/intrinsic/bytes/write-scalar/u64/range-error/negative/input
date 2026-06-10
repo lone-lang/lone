@@ -1,0 +1,4 @@
+(import (lone print intercept lambda quote) (bytes new write-scalar))
+
+(print (intercept (('range-error (lambda (v) v))) (write-scalar (new 8) 'u64 0 -1)))
+(print (intercept (('range-error (lambda (v c) (c 1)))) (write-scalar (new 8) 'u64 0 -1)))

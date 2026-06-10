@@ -1,0 +1,3 @@
+(import (lone print quote) (bytes new write-scalar))
+
+(print (write-scalar (new 8) 's64 0 -1))
