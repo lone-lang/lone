@@ -5,6 +5,7 @@
 #include <lone/lisp/utilities.h>
 
 #include <lone/memory/allocator.h>
+#include <lone/memory/functions.h>
 
 struct lone_lisp_value lone_lisp_bytes_transfer(struct lone_lisp *lone,
 		unsigned char *pointer, size_t count,
@@ -150,4 +151,16 @@ struct lone_lisp_value lone_lisp_bytes_create_with_capacity(struct lone_lisp *lo
 		true,
 		LONE_LISP_TAG_BYTES
 	);
+}
+
+struct lone_lisp_value lone_lisp_bytes_copy_to_growable(struct lone_lisp *lone, struct lone_bytes bytes)
+{
+	struct lone_lisp_value value;
+	struct lone_bytes new;
+
+	value = lone_lisp_bytes_create(lone, bytes.count);
+	new = lone_lisp_bytes_of(lone, &value);
+	lone_memory_move(bytes.pointer, new.pointer, new.count);
+
+	return value;
 }

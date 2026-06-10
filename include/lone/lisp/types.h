@@ -791,6 +791,11 @@ struct lone_lisp_value lone_lisp_bytes_create(struct lone_lisp *lone,
 struct lone_lisp_value lone_lisp_bytes_create_with_capacity(struct lone_lisp *lone,
 		size_t count, size_t capacity);
 
+/* Copy the bytes into a new growable lone heap bytes value.
+ * Guarantees mutability even if the contents would fit inline.
+ */
+struct lone_lisp_value lone_lisp_bytes_copy_to_growable(struct lone_lisp *lone, struct lone_bytes bytes);
+
 /* Ensure capacity for at least count + more bytes.
  * Grows capacity only if necessary. The heap value
  * is updated in place, and a NUL byte is written at
