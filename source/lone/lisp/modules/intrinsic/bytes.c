@@ -455,6 +455,23 @@ static bool lone_lisp_bytes_integer_type_is_signed(enum lone_lisp_bytes_integer_
 	__builtin_trap();
 }
 
+static bool lone_lisp_bytes_integer_type_admits(enum lone_lisp_bytes_integer_type type, lone_lisp_integer value)
+{
+	size_t bits;
+
+	bits = 8 * lone_lisp_bytes_integer_type_size(type);
+
+	if (lone_lisp_bytes_integer_type_is_signed(type)) {
+		if (bits == 64) { return true; }
+		return    value >= -(1L << (bits - 1))
+		       && value <=  (1L << (bits - 1)) - 1;
+	} else {
+		if (value < 0) { return false; }
+		if (bits == 64) { return true; }
+		return value <= (1L << bits) - 1;
+	}
+}
+
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_16(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_32(sign)
