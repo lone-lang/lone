@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (list flatten))
+(import (lone print intercept lambda quote) (list flatten))
 
 (print
   (intercept

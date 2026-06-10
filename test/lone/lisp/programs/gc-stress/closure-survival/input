@@ -1,4 +1,4 @@
-(import (lone set print lambda if) (list construct first) (math + - <))
+(import (lone set print lambda if) (list construct) (math + - <))
 
 ; Create closures that capture values from their enclosing environment
 (set make-adder (lambda (x) (lambda (y) (+ x y))))

@@ -1,4 +1,4 @@
-(import (lone print set lambda if unless) (math - <=))
+(import (lone print set lambda unless) (math - <=))
 
 ; the iteration count is explained in the README
 

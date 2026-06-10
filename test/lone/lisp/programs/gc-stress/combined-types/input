@@ -1,4 +1,4 @@
-(import (lone set print lambda quote) (table get) (math + *))
+(import (lone set print lambda quote) (table get) (math +))
 
 ; Stress GC with closures, tables, and vectors simultaneously.
 ; Regression: GC stack scanner must mark all root types correctly.

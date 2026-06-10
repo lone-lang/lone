@@ -1,4 +1,4 @@
-(import (lone quote print equivalent?))
+(import (lone print equivalent?))
 
 (print (equivalent? "x" "x" "x"))
 (print (equivalent? "y" "x" "x"))

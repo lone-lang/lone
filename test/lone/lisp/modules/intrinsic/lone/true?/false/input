@@ -1,4 +1,4 @@
-(import (lone print true? false? identical? quote))
+(import (lone print true? identical? quote))
 
 (print (true? (identical? 1 2)))
 (print (true? ()))

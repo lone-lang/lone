@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (math *))
+(import (lone print intercept lambda quote) (math *))
 
 ; (* 2 'x 3) with 'x replaced by 5 = 2 * 5 * 3 = 30.
 

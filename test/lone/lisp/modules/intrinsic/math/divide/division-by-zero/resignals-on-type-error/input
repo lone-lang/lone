@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (math /))
+(import (lone print intercept lambda quote) (math /))
 
 ; handler provides a non-integer as the replacement divisor;
 ; / resignals type-error; outer interceptor catches it.

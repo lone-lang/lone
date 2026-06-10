@@ -1,4 +1,4 @@
-(import (lone set print lambda if quote) (list construct first) (math + <))
+(import (lone set print lambda if) (list construct first) (math + <))
 
 (set build-list (lambda (n accumulator)
   (if (< n 1)

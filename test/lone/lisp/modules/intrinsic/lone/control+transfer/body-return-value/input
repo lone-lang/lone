@@ -1,4 +1,4 @@
-(import (lone print lambda control transfer) (math +))
+(import (lone print lambda control) (math +))
 
 (print
   (+ 1

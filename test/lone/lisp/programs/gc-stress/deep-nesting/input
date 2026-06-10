@@ -1,4 +1,4 @@
-(import (lone set print lambda if list?) (list construct first) (math + - <))
+(import (lone set print lambda if list?) (list construct first) (math - <))
 
 ; Build a deeply nested list: (((((...(value)...)))))
 (set build-deep (lambda (depth value)

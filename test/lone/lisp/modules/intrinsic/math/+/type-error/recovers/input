@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (math +))
+(import (lone print intercept lambda quote) (math +))
 
 ; handler provides a replacement for the offending argument;
 ; + retries the combination and continues the accumulation.

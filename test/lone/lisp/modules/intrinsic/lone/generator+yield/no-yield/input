@@ -1,4 +1,4 @@
-(import (lone print set lambda generator yield))
+(import (lone print set lambda generator))
 
 (set f (lambda (x) x))
 (set g (generator f 42))

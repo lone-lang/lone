@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (list rest))
+(import (lone print intercept lambda quote) (list rest))
 
 (print
   (intercept

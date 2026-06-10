@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (list first))
+(import (lone print intercept lambda quote) (list first))
 
 ; handler provides a list as replacement argument;
 ; first retries and returns the list's head.

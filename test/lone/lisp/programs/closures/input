@@ -1,4 +1,4 @@
-(import (lone set print lambda let) (math + *))
+(import (lone set print lambda let) (math *))
 
 (set make-multiplier (lambda (n) (lambda (x) (* n x))))
 

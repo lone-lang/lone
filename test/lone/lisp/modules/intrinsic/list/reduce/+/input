@@ -1,4 +1,4 @@
-(import (lone print set quote) (list reduce) (math +))
+(import (lone print quote) (list reduce) (math +))
 
 (print (reduce + 0 '()))
 (print (reduce + 0 '(1)))

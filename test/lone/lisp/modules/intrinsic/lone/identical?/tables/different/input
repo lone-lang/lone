@@ -1,3 +1,3 @@
-(import (lone quote print identical?))
+(import (lone print identical?))
 
 (print (identical? { a "b" c "d" } { x "y" z "w" }))

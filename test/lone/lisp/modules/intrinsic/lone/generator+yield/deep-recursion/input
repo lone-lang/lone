@@ -1,4 +1,4 @@
-(import (lone print set lambda if generator yield) (math + - <))
+(import (lone print set lambda if generator yield) (math - <))
 
 (set deep-yield (lambda (n)
   (if (< n 1)

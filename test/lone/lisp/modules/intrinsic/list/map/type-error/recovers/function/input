@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote set)
+(import (lone print intercept lambda quote set)
         (list map)
         (math +))
 

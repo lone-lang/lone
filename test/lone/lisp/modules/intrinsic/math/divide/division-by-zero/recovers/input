@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (math /))
+(import (lone print intercept lambda quote) (math /))
 
 ; arity-2 handler provides a replacement divisor;
 ; / retries with it and produces the quotient.

@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote set if equal?))
+(import (lone print intercept signal lambda quote set))
 
 ; nested intercepts with different handlers
 (print

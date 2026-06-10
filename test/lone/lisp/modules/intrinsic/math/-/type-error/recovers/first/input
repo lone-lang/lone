@@ -1,4 +1,4 @@
-(import (lone print intercept signal lambda quote) (math -))
+(import (lone print intercept lambda quote) (math -))
 
 ; first argument type-error; handler provides replacement.
 ; (- 'x 3 2) with 'x replaced by 10 = 10 - 3 - 2 = 5.
