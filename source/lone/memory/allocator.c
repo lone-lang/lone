@@ -15,13 +15,12 @@ static inline size_t lone_memory_size_class(size_t size)
 	return log2_ceil - __builtin_ctzl(LONE_MEMORY_SLAB_MIN);
 }
 
-static inline size_t lone_memory_effective_class(size_t size, size_t alignment)
+/* slab class index, or LONE_MEMORY_SLAB_CLASSES for page-backed allocations */
+static inline size_t lone_memory_classify(size_t size, size_t alignment)
 {
-	size_t class, align_class;
-	class = lone_memory_size_class(size);
-	align_class = lone_memory_size_class(alignment);
-	if (align_class > class) { class = align_class; }
-	return class;
+	if (alignment > size) { size = alignment; }
+	if (size > LONE_MEMORY_SLAB_MAX) { return LONE_MEMORY_SLAB_CLASSES; }
+	return lone_memory_size_class(size);
 }
 
 static inline size_t lone_memory_round_up_to_page(size_t size, size_t page_size)
@@ -91,11 +90,7 @@ void *lone_memory_allocate(struct lone_system *system,
 
 	if (__builtin_mul_overflow(count, size, &total)) { goto overflow; }
 
-	if (total > LONE_MEMORY_SLAB_MAX) {
-		return lone_memory_mmap_rounded(total, system->allocator.page_size);
-	}
-
-	class = lone_memory_effective_class(total, alignment);
+	class = lone_memory_classify(total, alignment);
 
 	if (class >= LONE_MEMORY_SLAB_CLASSES) {
 		return lone_memory_mmap_rounded(total, system->allocator.page_size);
@@ -134,11 +129,7 @@ size_t lone_memory_usable_size(struct lone_system *system,
 
 	if (__builtin_mul_overflow(count, size, &total)) { goto overflow; }
 
-	if (total > LONE_MEMORY_SLAB_MAX) {
-		return lone_memory_round_up_to_page(total, system->allocator.page_size);
-	}
-
-	class = lone_memory_effective_class(total, alignment);
+	class = lone_memory_classify(total, alignment);
 
 	if (class >= LONE_MEMORY_SLAB_CLASSES) {
 		return lone_memory_round_up_to_page(total, system->allocator.page_size);
@@ -163,12 +154,10 @@ void *lone_memory_reallocate(struct lone_system *system,
 	if (__builtin_mul_overflow(old_count, old_size, &old_total)) { goto overflow; }
 	if (__builtin_mul_overflow(new_count, new_size, &new_total)) { goto overflow; }
 
-	old_class = lone_memory_effective_class(old_total, alignment);
-	new_class = lone_memory_effective_class(new_total, alignment);
+	old_class = lone_memory_classify(old_total, alignment);
+	new_class = lone_memory_classify(new_total, alignment);
 
-	if (old_total <= LONE_MEMORY_SLAB_MAX && new_total <= LONE_MEMORY_SLAB_MAX
-	    && old_class < LONE_MEMORY_SLAB_CLASSES && new_class < LONE_MEMORY_SLAB_CLASSES
-	    && old_class == new_class) {
+	if (old_class == new_class && old_class < LONE_MEMORY_SLAB_CLASSES) {
 		return pointer;
 	}
 
@@ -200,12 +189,7 @@ void lone_memory_deallocate(struct lone_system *system,
 
 	if (__builtin_mul_overflow(count, size, &total)) { goto overflow; }
 
-	if (total > LONE_MEMORY_SLAB_MAX) {
-		lone_memory_munmap_rounded(pointer, total, system->allocator.page_size);
-		return;
-	}
-
-	class = lone_memory_effective_class(total, alignment);
+	class = lone_memory_classify(total, alignment);
 
 	if (class >= LONE_MEMORY_SLAB_CLASSES) {
 		lone_memory_munmap_rounded(pointer, total, system->allocator.page_size);
