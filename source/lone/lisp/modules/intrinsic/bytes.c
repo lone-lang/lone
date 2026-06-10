@@ -472,6 +472,76 @@ static bool lone_lisp_bytes_integer_type_admits(enum lone_lisp_bytes_integer_typ
 	}
 }
 
+/* caller checks that the value fits and makes room for it */
+static void lone_lisp_bytes_write_integer(unsigned char *pointer,
+		enum lone_lisp_bytes_integer_type type, lone_lisp_integer value)
+{
+	switch (type) {
+	case LONE_LISP_BYTES_INTEGER_TYPE_U8:
+		lone_u8_write(pointer, (lone_u8) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S8:
+		lone_s8_write(pointer, (lone_s8) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U16:
+		lone_u16_write(pointer, (lone_u16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S16:
+		lone_s16_write(pointer, (lone_s16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U32:
+		lone_u32_write(pointer, (lone_u32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S32:
+		lone_s32_write(pointer, (lone_s32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U64:
+		lone_u64_write(pointer, (lone_u64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S64:
+		lone_s64_write(pointer, (lone_s64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U16LE:
+		lone_u16le_write(pointer, (lone_u16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S16LE:
+		lone_s16le_write(pointer, (lone_s16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U32LE:
+		lone_u32le_write(pointer, (lone_u32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S32LE:
+		lone_s32le_write(pointer, (lone_s32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U64LE:
+		lone_u64le_write(pointer, (lone_u64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S64LE:
+		lone_s64le_write(pointer, (lone_s64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U16BE:
+		lone_u16be_write(pointer, (lone_u16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S16BE:
+		lone_s16be_write(pointer, (lone_s16) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U32BE:
+		lone_u32be_write(pointer, (lone_u32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S32BE:
+		lone_s32be_write(pointer, (lone_s32) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_U64BE:
+		lone_u64be_write(pointer, (lone_u64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_S64BE:
+		lone_s64be_write(pointer, (lone_s64) value);
+		break;
+	case LONE_LISP_BYTES_INTEGER_TYPE_UNKNOWN:
+		__builtin_trap();
+	}
+}
+
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_16(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_32(sign)
