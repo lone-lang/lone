@@ -70,5 +70,6 @@ LONE_LISP_PRIMITIVE(bytes_append_integer);
 LONE_LISP_PRIMITIVE(bytes_from_text);
 LONE_LISP_PRIMITIVE(bytes_slice);
 LONE_LISP_PRIMITIVE(bytes_concatenate);
+LONE_LISP_PRIMITIVE(bytes_width);
 
 #endif /* LONE_LISP_MODULES_INTRINSIC_BYTES_HEADER */

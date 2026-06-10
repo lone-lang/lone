@@ -1,0 +1,3 @@
+(import (lone print intercept lambda quote) (bytes width))
+
+(print (intercept (('arity-error (lambda (v) v))) (width 'u8 'u16)))

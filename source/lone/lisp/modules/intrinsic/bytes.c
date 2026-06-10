@@ -107,6 +107,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "concatenate",
 			"bytes_concatenate", lone_lisp_primitive_bytes_concatenate, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "width",
+			"bytes_width", lone_lisp_primitive_bytes_width, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1624,5 +1627,89 @@ LONE_LISP_PRIMITIVE(bytes_concatenate)
 	);
 
 	lone_lisp_machine_push_value(lone, machine, bytes);
+	return 0;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (width type) → integer                                                      │
+   │                                                                                │
+   │    Return the number of bytes needed to encode a scalar of the given type.     │
+   │    For example, (width 'u16be) returns 2.                                      │
+   │                                                                                │
+   │    Resumable signals:                                                          │
+   │        ◦ arity-error    if given too few or too many arguments                 │
+   │        ◦ type-error     if the argument list is improper                       │
+   │                         if the argument is not a supported integer type        │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_width)
+{
+	struct lone_lisp_value arguments, type;
+	enum lone_lisp_bytes_integer_type type_id;
+
+	switch (step) {
+	case 0: /* called with arguments: (type) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new integer type after signal */
+
+		type = machine->value;
+
+		goto validate_type;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 1, &type)) {
+		/* wrong number of arguments: (width), (width 'u8 'u16) */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_type:
+
+	type_id = lone_lisp_bytes_integer_type_for_symbol(type);
+
+	if (type_id == LONE_LISP_BYTES_INTEGER_TYPE_UNKNOWN) {
+		/* unknown integer type: (width 'u17le), (width b"asd") */
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				type
+			);
+	}
+
+	lone_lisp_machine_push_value(
+		lone,
+		machine,
+		lone_lisp_integer_create(
+			(lone_lisp_integer) lone_lisp_bytes_integer_type_size(type_id)
+		)
+	);
 	return 0;
 }

@@ -1,0 +1,3 @@
+(import (lone print intercept lambda quote) (bytes width))
+
+(print (intercept (('type-error (lambda (v) v))) (width 'u17le)))
