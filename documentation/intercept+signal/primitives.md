@@ -200,7 +200,19 @@ generators, vectors, tables. Callers can use them to
 build elaborate tag discriminators. Symbol matchers
 will not match an applicable tag. Function matchers
 receive the tag as their argument and decide for
-themselves. Nil tags are rejected at the call site.
+themselves. Nil tags are rejected during dispatch.
+
+```lisp
+(import (lone print integer? lambda intercept signal))
+
+(print
+  (intercept
+    ((integer? (lambda (value) value)))
+    (signal 42 "Hello!")))  ; "Hello!"
+```
+
+The `integer?` function receives `42`
+and the handler receives `"Hello!"`.
 
 ### Values
 
@@ -209,29 +221,51 @@ The value could be anything, but the convention is to provide
 handlers with the offending input, whenever meaningful.
 
  - `type-error`: the value that had the wrong type
- - `name-error`: the symbol that was not bound
- - `out-of-bounds`: the offending index as an integer
- - `arity-error`: the argument list (or its length as an integer)
- - `out-of-memory`: nil, or the attempted allocation size
+ - `index-error`: the offending index or byte offset
+ - `arity-error`: the argument list or the excess arguments
+
+For example, calling a table or vector with the arguments
+`(1 2 3 4)` signals `arity-error` and the handler receives
+`(3 4)`, representing the extra arguments.
+
+In the case of `division-by-zero`, the value of the divisor
+is already known, so the `/` primitive passes only the dividend
+to the signal handler.
+
+```lisp
+(import (lone intercept lambda print quote)
+        (math /))
+
+(print
+  (intercept
+    (('division-by-zero (lambda (dividend resume)
+                          (print dividend)  ; 12
+                          (resume 3))))
+    (/ 12 0)))                              ; 4
+```
+
+The handler receives `12`. Passing `3` to `resume`
+restarts the division operation as `(/ 12 3)`.
 
 Values can be arbitrarily rich: tables support any schema
 a handler wants to consume.
 
 ## List of common errors
 
-| Tag                   | Origin                                         |
-|-----------------------|------------------------------------------------|
-| `type-error`          | Unexpected or wrong value type                 |
-| `arity-error`         | Wrong argument count to function or primitive  |
-| `name-error`          | Unbound symbol lookup in the environment       |
-| `key-error`           | Key not found in table                         |
-| `integer-overflow`    | Caught integer overflow in math operations     |
-| `division-by-zero`    | `/` with zero divisor                          |
-| `out-of-memory`       | Memory allocator returned NULL                 |
-| `out-of-bounds`       | List, vector, or bytes access past valid range |
-| `syntax-error`        | Reader malformed input                         |
-| `stack-overflow`      | Machine or generator stack hit its limit       |
-| `inapplicable`        | Attempt to apply an inapplicable value         |
+| Tag                     | Cause                                              | Value passed to the handler          |
+|-------------------------|----------------------------------------------------|--------------------------------------|
+| `arity-error`           | Wrong number of arguments                          | Argument list or excess arguments    |
+| `type-error`            | Wrong type, unknown type symbol or improper list   | Offending argument or list           |
+| `index-error`           | Invalid index or offset in a vector, text or bytes | Index or offset                      |
+| `range-error`           | Count, capacity or integer to encode out of range  | Offending integer                    |
+| `integer-overflow`      | Arithmetic, scalar read or allocation overflow     | Operand, byte offset or target bytes |
+| `division-by-zero`      | Zero divisor                                       | Dividend                             |
+| `frozen-error`          | Write, append or reserve on frozen bytes           | Frozen bytes                         |
+| `foreign-memory-error`  | Append, reserve or freeze on foreign memory        | Bytes backed by foreign memory       |
+| `invalid-unicode`       | Invalid code point or UTF-8 sequence               | Integer or bytes                     |
+| `generator-exhausted`   | Calling a generator that has finished              | Generator                            |
+| `generator-reentry`     | Calling a generator that's already running         | Generator                            |
+| `iteration-invalidated` | Table generation changed during `each`             | Table                                |
 
 Tags are most commonly symbols. Call sites introduce new tags as needed.
 The table above is merely guidance for common cases.
