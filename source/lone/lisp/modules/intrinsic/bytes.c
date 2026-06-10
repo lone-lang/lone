@@ -542,6 +542,25 @@ static void lone_lisp_bytes_write_integer(unsigned char *pointer,
 	}
 }
 
+static struct lone_lisp_value lone_lisp_bytes_grow_error_tag(struct lone_lisp *lone,
+		enum lone_lisp_bytes_grow_result result)
+{
+	switch (result) {
+	case LONE_LISP_BYTES_GROW_TYPE_ERROR:
+		return lone->symbols.tags.type_error;
+	case LONE_LISP_BYTES_GROW_FROZEN:
+		return lone->symbols.tags.frozen_error;
+	case LONE_LISP_BYTES_GROW_FOREIGN_MEMORY:
+		return lone->symbols.tags.foreign_memory_error;
+	case LONE_LISP_BYTES_GROW_OVERFLOW:
+		return lone->symbols.tags.integer_overflow;
+	case LONE_LISP_BYTES_GROW_SUCCESSFUL:
+		__builtin_trap();
+	}
+
+	__builtin_trap();
+}
+
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_16(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_32(sign)
