@@ -1,0 +1,5 @@
+(import (lone print set intercept lambda quote) (bytes new reserve))
+
+(set b (new 0))
+(print (intercept (('type-error (lambda (v) v))) (reserve "x" 16)))
+(print (intercept (('type-error (lambda (v c) (c b)))) (reserve "x" 16)))

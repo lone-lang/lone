@@ -53,6 +53,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "write-scalar",
 			"bytes_write_scalar", lone_lisp_primitive_bytes_write_scalar, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "reserve",
+			"bytes_reserve", lone_lisp_primitive_bytes_reserve, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1693,5 +1696,145 @@ value_error:
 			5,
 			error_tag,
 			value
+		);
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (reserve bytes capacity) → bytes                                            │
+   │                                                                                │
+   │    Ensure that bytes can hold at least capacity bytes of data.                 │
+   │    Capacity refers to logical bytes, the trailing NUL is not counted.          │
+   │    Returns bytes for chaining, count and contents unchanged.                   │
+   │                                                                                │
+   │    Resumable signals                                                           │
+   │        ◦ arity-error             if given too few or too many arguments        │
+   │        ◦ type-error              if the argument list is improper or           │
+   │                                  an argument has the wrong type                │
+   │        ◦ range-error             if the capacity is negative                   │
+   │        ◦ frozen-error            if the bytes are frozen                       │
+   │        ◦ foreign-memory-error    if lone does not own the memory               │
+   │        ◦ integer-overflow        if the allocation size overflows              │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_reserve)
+{
+	struct lone_lisp_value arguments, bytes, capacity, error_tag;
+	enum lone_lisp_bytes_grow_result result;
+	lone_lisp_integer requested;
+	size_t count, more;
+
+	switch (step) {
+	case 0: /* called with arguments: (bytes capacity) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new bytes value after signal */
+
+		capacity = lone_lisp_machine_pop_value(lone, machine);
+		bytes    = machine->value;
+
+		goto validate_bytes;
+
+	case 3: /* resumed with new capacity after signal */
+
+		bytes    = lone_lisp_machine_pop_value(lone, machine);
+		capacity = machine->value;
+
+		goto validate_capacity;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 2, &bytes, &capacity)) {
+		/* wrong number of arguments: (reserve), (reserve b 64 extra) */
+		goto arguments_error;
+	}
+
+validate_bytes:
+
+	if (!lone_lisp_is_bytes(lone, bytes)) {
+		/* bytes not given: (reserve {} 64) */
+		error_tag = lone->symbols.tags.type_error;
+		goto bytes_error;
+	}
+
+validate_capacity:
+
+	if (!lone_lisp_is_integer(lone, capacity)) {
+		/* integer not given: (reserve b {}) */
+		error_tag = lone->symbols.tags.type_error;
+		goto capacity_error;
+	}
+
+	requested = lone_lisp_integer_of(capacity);
+
+	if (requested < 0) {
+		/* invalid capacity: (reserve b -64) */
+		error_tag = lone->symbols.tags.range_error;
+		goto capacity_error;
+	}
+
+	count = lone_lisp_bytes_of(lone, &bytes).count;
+	more  = ((size_t) requested) > count? ((size_t) requested) - count : 0;
+
+	result = lone_lisp_bytes_grow(lone, bytes, more);
+
+	if (result) {
+		/* overflow, or bytes are frozen or foreign */
+		error_tag = lone_lisp_bytes_grow_error_tag(lone, result);
+		goto bytes_error;
+	}
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
+	return 0;
+
+arguments_error:
+
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			1,
+			lone_lisp_list_is_proper(lone, arguments)
+				? lone->symbols.tags.arity_error
+				: lone->symbols.tags.type_error,
+			arguments
+		);
+
+bytes_error:
+
+	lone_lisp_machine_push_value(lone, machine, capacity);
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			2,
+			error_tag,
+			bytes
+		);
+
+capacity_error:
+
+	lone_lisp_machine_push_value(lone, machine, bytes);
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			3,
+			error_tag,
+			capacity
 		);
 }

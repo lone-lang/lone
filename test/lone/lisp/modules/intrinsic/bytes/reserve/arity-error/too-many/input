@@ -1,0 +1,6 @@
+(import (lone print intercept lambda quote set) (bytes new reserve) (list construct))
+
+(set b (new 0))
+(print (intercept (('arity-error (lambda (v) v))) (reserve b 16 99)))
+(set b (intercept (('arity-error (lambda (v c) (c (construct b (construct 4096 ())))))) (reserve b 16 99)))
+(print b)

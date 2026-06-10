@@ -1,0 +1,8 @@
+(import (lone print set identical? quote) (bytes new reserve append-integer read-scalar))
+
+(set b (new 0))
+(print (identical? (reserve b 16) b))
+(print b)
+(set b (append-integer b 'u8 65))
+(print b)
+(print (read-scalar b 'u8 0))

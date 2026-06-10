@@ -1,0 +1,13 @@
+(import (lone print set intercept lambda quote freeze identical?)
+        (bytes new reserve))
+
+(set b (new 0))
+(print
+  (intercept
+    (('range-error (lambda (capacity resume)
+                     (freeze b)
+                     (resume 16)))
+     ('frozen-error (lambda (bytes resume)
+                      (print (identical? bytes b))
+                      (resume (new 2)))))
+    (reserve b -1)))

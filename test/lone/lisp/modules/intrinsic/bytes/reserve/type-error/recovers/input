@@ -1,0 +1,12 @@
+(import (lone intercept lambda print quote)
+        (bytes new reserve))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print v)
+                    (resume (new 1))))
+     ('range-error (lambda (capacity resume)
+                     (print capacity)
+                     (resume 16))))
+    (reserve "x" -1)))

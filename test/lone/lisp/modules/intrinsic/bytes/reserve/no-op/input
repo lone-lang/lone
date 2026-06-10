@@ -1,0 +1,5 @@
+(import (lone print set identical?) (bytes new reserve))
+
+(set b (new 8))
+(print (identical? (reserve b 4) b))
+(print b)

@@ -1,0 +1,13 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes new reserve)
+        (list construct))
+
+(set b (new 1))
+(set args (construct b 16))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print (identical? v args))
+                    (resume (construct b '(16))))))
+    (apply reserve args)))

@@ -1,0 +1,7 @@
+(import (lone print set intercept lambda quote freeze) (bytes new reserve))
+
+(set b (new 4))
+(freeze b)
+(print (intercept (('frozen-error (lambda (v) v))) (reserve b 16)))
+(print (intercept (('frozen-error (lambda (v) v))) (reserve b"hi" 16)))
+(print (intercept (('frozen-error (lambda (v) 'caught))) (reserve b 0)))
