@@ -1,0 +1,9 @@
+(import (lone print intercept lambda quote) (bytes from-text))
+
+; handler provides text to replace the non-text argument
+; from-text produces the bytes copy of the replacement
+
+(print
+  (intercept
+    (('type-error (lambda (v k) (k "hello"))))
+    (from-text 123)))

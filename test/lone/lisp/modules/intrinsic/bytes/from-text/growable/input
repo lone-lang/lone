@@ -1,0 +1,7 @@
+(import (lone print set) (bytes from-text append))
+
+; from-text must return growable bytes even when the result fits inline
+
+(set b (from-text "ab"))
+(set b (append b b"c"))
+(print b)

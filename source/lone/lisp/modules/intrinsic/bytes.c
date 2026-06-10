@@ -98,6 +98,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "append-integer",
 			"bytes_append_integer", lone_lisp_primitive_bytes_append_integer, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "from-text",
+			"bytes_from_text", lone_lisp_primitive_bytes_from_text, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1281,3 +1284,76 @@ LONE_LISP_BYTES_WRITER_PRIMITIVE(s, 64, be)
 #undef LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_32
 #undef LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_16
 #undef LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (from-text text) → bytes                                                    │
+   │                                                                                │
+   │    Copy the UTF-8 bytes of a text into a new bytes value.                      │
+   │    The result is always a mutable, growable bytes value,                       │
+   │    even if the contents would fit inline.                                      │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_from_text)
+{
+	struct lone_lisp_value arguments, text;
+	struct lone_bytes content;
+
+	switch (step) {
+	case 0: /* called with arguments: (text) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new text after signal */
+
+		text = machine->value;
+
+		goto validate_text;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 1, &text)) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_text:
+
+	if (!lone_lisp_is_text(lone, text)) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				text
+			);
+	}
+
+	content = lone_lisp_bytes_of(lone, &text);
+
+	lone_lisp_machine_push_value(lone, machine,
+			lone_lisp_bytes_copy_to_growable(lone, content));
+	return 0;
+}

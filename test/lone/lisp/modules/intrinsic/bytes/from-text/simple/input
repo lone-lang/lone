@@ -1,0 +1,3 @@
+(import (lone print) (bytes from-text))
+
+(print (from-text "hello"))
