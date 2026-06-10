@@ -1,0 +1,12 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes count)
+        (list construct))
+
+(set args (construct b"abc" 42))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print (identical? v args))
+                    (resume '(b"abc")))))
+    (apply count args)))

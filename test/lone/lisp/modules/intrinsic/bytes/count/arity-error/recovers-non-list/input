@@ -1,0 +1,5 @@
+(import (lone print intercept lambda quote) (bytes count))
+
+(print (intercept (('type-error (lambda (v) 'caught-type-error)))
+  (intercept (('arity-error (lambda (v c) (c 5))))
+    (count))))

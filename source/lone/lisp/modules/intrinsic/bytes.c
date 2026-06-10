@@ -56,6 +56,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "reserve",
 			"bytes_reserve", lone_lisp_primitive_bytes_reserve, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "count",
+			"bytes_count", lone_lisp_primitive_bytes_count, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1836,5 +1839,91 @@ capacity_error:
 			3,
 			error_tag,
 			capacity
+		);
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (count bytes) → integer                                                     │
+   │                                                                                │
+   │    Return the number of bytes in the value, including null bytes.              │
+   │    The implicit trailing NUL and unused capacity are not counted.              │
+   │                                                                                │
+   │    Resumable signals                                                           │
+   │        ◦ arity-error    if given too few or too many arguments                 │
+   │        ◦ type-error     if the argument list is improper or                    │
+   │                         the argument is not a bytes value                      │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_count)
+{
+	struct lone_lisp_value arguments, bytes;
+	size_t count;
+
+	switch (step) {
+	case 0: /* called with arguments: (bytes) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new bytes value after signal */
+
+		bytes = machine->value;
+
+		goto validate_bytes;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 1, &bytes)) {
+		/* wrong number of arguments: (count), (count b"x" b"y") */
+		goto arguments_error;
+	}
+
+validate_bytes:
+
+	if (!lone_lisp_is_bytes(lone, bytes)) {
+		/* bytes not given: (count {}) */
+		goto bytes_error;
+	}
+
+	count = lone_lisp_bytes_of(lone, &bytes).count;
+
+	lone_lisp_machine_push_value(lone, machine, lone_lisp_integer_create((lone_lisp_integer) count));
+	return 0;
+
+arguments_error:
+
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			1,
+			lone_lisp_list_is_proper(lone, arguments)
+				? lone->symbols.tags.arity_error
+				: lone->symbols.tags.type_error,
+			arguments
+		);
+
+bytes_error:
+
+	return
+		lone_lisp_signal_emit(
+			lone,
+			machine,
+			2,
+			lone->symbols.tags.type_error,
+			bytes
 		);
 }

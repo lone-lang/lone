@@ -26,5 +26,6 @@ LONE_LISP_PRIMITIVE(bytes_width);
 LONE_LISP_PRIMITIVE(bytes_read_scalar);
 LONE_LISP_PRIMITIVE(bytes_write_scalar);
 LONE_LISP_PRIMITIVE(bytes_reserve);
+LONE_LISP_PRIMITIVE(bytes_count);
 
 #endif /* LONE_LISP_MODULES_INTRINSIC_BYTES_HEADER */

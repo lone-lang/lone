@@ -1,0 +1,4 @@
+(import (lone print) (bytes new count))
+
+(print (count (new 8)))
+(print (count b"hello"))

@@ -1,0 +1,4 @@
+(import (lone print intercept lambda quote) (bytes new count) (list construct))
+
+(print (intercept (('arity-error (lambda (v) v))) (count b"x" b"y")))
+(print (intercept (('arity-error (lambda (v c) (c (construct (new 8) ()))))) (count b"x" b"y")))

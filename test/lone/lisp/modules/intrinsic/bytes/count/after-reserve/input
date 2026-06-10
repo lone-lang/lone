@@ -1,0 +1,8 @@
+(import (lone freeze print set) (bytes append count new reserve))
+
+(set b (new 0 64))
+(print (count b))
+(append b b"A\0B\0")
+(print (count (reserve b 4096)))
+(freeze b)
+(print (count b))

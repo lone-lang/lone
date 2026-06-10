@@ -1,0 +1,6 @@
+(import (lone print set quote) (bytes new count append append-integer))
+
+(set b (new 0))
+(set b (append b "A"))
+(set b (append-integer b 'u8 66))
+(print (count b))
