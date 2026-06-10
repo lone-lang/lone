@@ -1,0 +1,6 @@
+(import (lone print intercept lambda quote set freeze) (bytes new append-integer))
+
+(set b (new 0))
+(print (intercept (('frozen-error (lambda (v) 'recovered)))
+  (intercept (('range-error (lambda (v c) (freeze b) (c 65))))
+    (append-integer b 'u8 999))))

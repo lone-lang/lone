@@ -1,0 +1,5 @@
+(import (lone print set intercept lambda quote freeze) (bytes new append-integer))
+
+(set b (new 4))
+(freeze b)
+(print (intercept (('frozen-error (lambda (v) v))) (append-integer b 'u8 33)))

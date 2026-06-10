@@ -95,6 +95,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "append",
 			"bytes_append", lone_lisp_primitive_bytes_append, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "append-integer",
+			"bytes_append_integer", lone_lisp_primitive_bytes_append_integer, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -697,6 +700,164 @@ validate_source:
 	/* in case of (append b b) source may have moved and count doubled
 	   fetch the current pointer and copy only the original byte count */
 	lone_memory_move(lone_lisp_bytes_of(lone, &source).pointer, destination, size);
+
+	lone_lisp_machine_push_value(lone, machine, target);
+	return 0;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (append-integer target type value)                                          │
+   │                                                                                │
+   │    Encode an integer as bytes with the specified format and append it          │
+   │    to the target bytes value. Grow the target as needed and then return it.    │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_append_integer)
+{
+	struct lone_lisp_value arguments, target, type, value;
+	enum lone_lisp_bytes_grow_result result;
+	enum lone_lisp_bytes_integer_type type_id;
+	unsigned char *destination;
+	size_t size;
+
+	switch (step) {
+	case 0: /* called with arguments: (target type value) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new target after signal */
+
+		value = lone_lisp_machine_pop_value(lone, machine);
+		type = lone_lisp_machine_pop_value(lone, machine);
+		target = machine->value;
+
+		goto validate_target;
+
+	case 3: /* resumed with new integer type after signal */
+
+		value = lone_lisp_machine_pop_value(lone, machine);
+		target = lone_lisp_machine_pop_value(lone, machine);
+		type = machine->value;
+
+		goto validate_type;
+
+	case 4: /* resumed with new integer value after signal */
+
+		type = lone_lisp_machine_pop_value(lone, machine);
+		target = lone_lisp_machine_pop_value(lone, machine);
+		value = machine->value;
+
+		type_id = lone_lisp_bytes_integer_type_for_symbol(type);
+		if (type_id == LONE_LISP_BYTES_INTEGER_TYPE_UNKNOWN) { __builtin_trap(); }
+
+		goto validate_value;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 3, &target, &type, &value)) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_target:
+
+	if (!lone_lisp_is_bytes(lone, target)) {
+		lone_lisp_machine_push_value(lone, machine, type);
+		lone_lisp_machine_push_value(lone, machine, value);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				target
+			);
+	}
+
+validate_type:
+
+	type_id = lone_lisp_bytes_integer_type_for_symbol(type);
+
+	if (type_id == LONE_LISP_BYTES_INTEGER_TYPE_UNKNOWN) {
+		lone_lisp_machine_push_value(lone, machine, target);
+		lone_lisp_machine_push_value(lone, machine, value);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.type_error,
+				type
+			);
+	}
+
+validate_value:
+
+	if (!lone_lisp_is_integer(lone, value)) {
+		lone_lisp_machine_push_value(lone, machine, target);
+		lone_lisp_machine_push_value(lone, machine, type);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.type_error,
+				value
+			);
+	}
+
+	if (!lone_lisp_bytes_integer_type_admits(type_id, lone_lisp_integer_of(value))) {
+		lone_lisp_machine_push_value(lone, machine, target);
+		lone_lisp_machine_push_value(lone, machine, type);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				4,
+				lone->symbols.tags.range_error,
+				value
+			);
+	}
+
+	size = lone_lisp_bytes_integer_type_size(type_id);
+	result = lone_lisp_bytes_prepare_to_append(lone, target, size, &destination);
+
+	if (result) {
+		lone_lisp_machine_push_value(lone, machine, type);
+		lone_lisp_machine_push_value(lone, machine, value);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone_lisp_bytes_grow_error_tag(lone, result),
+				target
+			);
+	}
+
+	lone_lisp_bytes_write_integer(destination, type_id, lone_lisp_integer_of(value));
 
 	lone_lisp_machine_push_value(lone, machine, target);
 	return 0;

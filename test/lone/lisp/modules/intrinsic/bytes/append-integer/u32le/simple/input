@@ -1,0 +1,5 @@
+(import (lone print set quote) (bytes new append-integer read-u32le))
+
+(set b (new 0))
+(set b (append-integer b 'u32le 305419896))
+(print (read-u32le b 0))
