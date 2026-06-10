@@ -13,6 +13,11 @@ void *lone_memory_allocate(struct lone_system *system,
                            size_t alignment,
                            enum lone_memory_allocation_flags flags);
 
+/* Return the allocation size in bytes, or zero if it would overflow. */
+size_t lone_memory_usable_size(struct lone_system *system,
+                               size_t count, size_t size,
+                               size_t alignment);
+
 void *lone_memory_reallocate(struct lone_system *system,
                              void *pointer,
                              size_t old_count, size_t old_size,

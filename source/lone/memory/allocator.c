@@ -126,6 +126,30 @@ overflow:
 	linux_exit(-1);
 }
 
+size_t lone_memory_usable_size(struct lone_system *system,
+                               size_t count, size_t size,
+                               size_t alignment)
+{
+	size_t total, class;
+
+	if (__builtin_mul_overflow(count, size, &total)) { goto overflow; }
+
+	if (total > LONE_MEMORY_SLAB_MAX) {
+		return lone_memory_round_up_to_page(total, system->allocator.page_size);
+	}
+
+	class = lone_memory_effective_class(total, alignment);
+
+	if (class >= LONE_MEMORY_SLAB_CLASSES) {
+		return lone_memory_round_up_to_page(total, system->allocator.page_size);
+	}
+
+	return LONE_MEMORY_SLAB_MIN << class;
+
+overflow:
+	return 0;
+}
+
 void *lone_memory_reallocate(struct lone_system *system,
                              void *pointer,
                              size_t old_count, size_t old_size,
