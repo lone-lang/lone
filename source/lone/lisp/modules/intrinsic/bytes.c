@@ -10,6 +10,7 @@
 #include <lone/lisp/heap.h>
 
 #include <lone/memory/allocator.h>
+#include <lone/memory/functions.h>
 
 #include <lone/linux.h>
 
@@ -91,6 +92,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 #undef LONE_LISP_EXPORT_BYTES_WRITER_PRIMITIVE
 #undef LONE_LISP_EXPORT_BYTES_READER_PRIMITIVE
+
+	lone_lisp_module_export_primitive(lone, module, "append",
+			"bytes_append", lone_lisp_primitive_bytes_append, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -581,6 +585,121 @@ lone_lisp_bytes_prepare_to_append(struct lone_lisp *lone, struct lone_lisp_value
 	buffer->pointer[buffer->count] = '\0';
 
 	return LONE_LISP_BYTES_GROW_SUCCESSFUL;
+}
+
+/* ╭────────────────────────────────────────────────────────────────────────────────╮
+   │                                                                                │
+   │    (append target source)                                                      │
+   │                                                                                │
+   │    Copy the underlying bytes of a text, symbol or bytes value                  │
+   │    to the end of the target bytes value, modifying it in place.                │
+   │    Grows the target's capacity if necessary and then returns                   │
+   │    the target.                                                                 │
+   │                                                                                │
+   ╰────────────────────────────────────────────────────────────────────────────────╯ */
+
+LONE_LISP_PRIMITIVE(bytes_append)
+{
+	struct lone_lisp_value arguments, target, source;
+	enum lone_lisp_bytes_grow_result result;
+	unsigned char *destination;
+	size_t size;
+
+	switch (step) {
+	case 0: /* called with arguments: (target source) */
+
+		arguments = lone_lisp_machine_pop_value(lone, machine);
+
+		goto parse;
+
+	case 1: /* resumed with new arguments list as above after signal */
+
+		arguments = machine->value;
+
+		goto parse;
+
+	case 2: /* resumed with new target after signal */
+
+		source = lone_lisp_machine_pop_value(lone, machine);
+		target = machine->value;
+
+		goto validate_target;
+
+	case 3: /* resumed with new source after signal */
+
+		target = lone_lisp_machine_pop_value(lone, machine);
+		source = machine->value;
+
+		goto validate_source;
+
+	default:
+		__builtin_trap();
+	}
+
+parse:
+
+	if (lone_lisp_list_destructure(lone, arguments, 2, &target, &source)) {
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				1,
+				lone_lisp_list_is_proper(lone, arguments)
+					? lone->symbols.tags.arity_error
+					: lone->symbols.tags.type_error,
+				arguments
+			);
+	}
+
+validate_target:
+
+	if (!lone_lisp_is_bytes(lone, target)) {
+		lone_lisp_machine_push_value(lone, machine, source);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone->symbols.tags.type_error,
+				target
+			);
+	}
+
+validate_source:
+
+	if (!lone_lisp_has_bytes(lone, source)) {
+		lone_lisp_machine_push_value(lone, machine, target);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				3,
+				lone->symbols.tags.type_error,
+				source
+			);
+	}
+
+	size = lone_lisp_bytes_of(lone, &source).count;
+	result = lone_lisp_bytes_prepare_to_append(lone, target, size, &destination);
+
+	if (result) {
+		lone_lisp_machine_push_value(lone, machine, source);
+		return
+			lone_lisp_signal_emit(
+				lone,
+				machine,
+				2,
+				lone_lisp_bytes_grow_error_tag(lone, result),
+				target
+			);
+	}
+
+	/* in case of (append b b) source may have moved and count doubled
+	   fetch the current pointer and copy only the original byte count */
+	lone_memory_move(lone_lisp_bytes_of(lone, &source).pointer, destination, size);
+
+	lone_lisp_machine_push_value(lone, machine, target);
+	return 0;
 }
 
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8(sign)

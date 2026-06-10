@@ -1,0 +1,6 @@
+(import (lone print set intercept lambda quote freeze) (bytes new append))
+
+(set b (new 4))
+(freeze b)
+(print (intercept (('frozen-error (lambda (v) v))) (append b b"x")))
+(print (intercept (('frozen-error (lambda (v) v))) (append b"hi" b"x")))

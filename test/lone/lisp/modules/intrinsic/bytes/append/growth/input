@@ -1,0 +1,11 @@
+(import (lone print set) (bytes new append))
+
+(set b (new 0))
+(append b "abcdefghijklmnop")
+
+; The 16 bytes and trailing NUL fit in a 32-byte block.
+; Self-append needs 33 bytes, forcing the allocator to move the data.
+; Recheck these sizes if the growth policy or allocator changes.
+; Growing in place still tests self-append but hides a stale source pointer.
+(print (append b b))
+(print (append b "!"))

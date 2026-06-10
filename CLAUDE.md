@@ -375,8 +375,9 @@ Eight built-in modules, registered at startup:
   - `table` — `get`, `set`, `delete`, `each`, `count`
   - `text` — `to-symbol`, `join`, `concatenate`
   - `bytes` — `new` (growable; optional capacity), `zero?`, `append`,
-    plus read/write/append primitives for u8/s8/u16/s16/u32/s32/u64/s64
-    in native, little-endian, and big-endian byte orders
+    plus typed readers and writers for
+    u8/s8/u16/s16/u32/s32/u64/s64 in native, little-endian,
+    and big-endian byte orders
   - `linux` — `system-call` primitive, plus values:
     `argument-count`, `arguments`, `environment`,
     `auxiliary-vector`, `system-call-table`

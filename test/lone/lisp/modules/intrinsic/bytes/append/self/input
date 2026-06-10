@@ -1,0 +1,11 @@
+(import (lone print set) (bytes new append write-u8 read-u8))
+
+(set b (new 4))
+(write-u8 b 0 65)
+(write-u8 b 1 66)
+(write-u8 b 2 67)
+(write-u8 b 3 68)
+(set b (append b b))
+(print b)
+(print (read-u8 b 4))
+(print (read-u8 b 7))

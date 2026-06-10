@@ -1,0 +1,5 @@
+(import (lone print set quote) (bytes new append))
+
+(set b (new 0))
+(set b (append b 'foo))
+(print b)

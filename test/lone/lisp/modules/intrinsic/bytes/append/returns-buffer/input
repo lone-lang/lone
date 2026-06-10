@@ -1,0 +1,5 @@
+(import (lone print set identical?) (bytes new append))
+
+(set b (new 0))
+(set a (append b b"x"))
+(print (identical? a b))

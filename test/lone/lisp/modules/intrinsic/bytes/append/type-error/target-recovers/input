@@ -1,0 +1,3 @@
+(import (lone print intercept lambda quote) (bytes new append))
+
+(print (intercept (('type-error (lambda (v c) (c (new 0))))) (append 42 b"abc")))
