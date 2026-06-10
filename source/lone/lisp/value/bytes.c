@@ -18,7 +18,7 @@ struct lone_lisp_value lone_lisp_bytes_transfer(struct lone_lisp *lone,
 	}
 
 	actual = lone_lisp_heap_allocate_value(lone);
-	actual->as.bytes.allocation = should_deallocate? count + 1 : 0;
+	actual->as.bytes.allocation = should_deallocate? lone_memory_usable_size(lone->system, count + 1, 1, 1) : 0;
 	return lone_lisp_buffer_transfer(lone, actual, &actual->as.bytes.data,
 			pointer, count, should_deallocate, LONE_LISP_TAG_BYTES);
 }
@@ -38,7 +38,7 @@ struct lone_lisp_value lone_lisp_bytes_copy(struct lone_lisp *lone, unsigned cha
 	}
 
 	actual = lone_lisp_heap_allocate_value(lone);
-	actual->as.bytes.allocation = count + 1;
+	actual->as.bytes.allocation = lone_memory_usable_size(lone->system, count + 1, 1, 1);
 	return lone_lisp_buffer_copy(lone, actual, &actual->as.bytes.data,
 			pointer, count, LONE_LISP_TAG_BYTES);
 }
@@ -46,7 +46,7 @@ struct lone_lisp_value lone_lisp_bytes_copy(struct lone_lisp *lone, unsigned cha
 enum lone_lisp_bytes_grow_result
 lone_lisp_bytes_grow(struct lone_lisp *lone, struct lone_lisp_value bytes, size_t more)
 {
-	size_t count, allocation, needed, new_allocation;
+	size_t count, allocation, needed, new_allocation, granted;
 	struct lone_lisp_heap_value *actual;
 	unsigned char *new_pointer;
 
@@ -77,6 +77,10 @@ lone_lisp_bytes_grow(struct lone_lisp *lone, struct lone_lisp_value bytes, size_
 		new_allocation = needed;
 	}
 
+	/* rounding up to page boundaries might overflow even when it fits */
+	granted = lone_memory_usable_size(lone->system, new_allocation, 1, 1);
+	if (!granted) { return LONE_LISP_BYTES_GROW_OVERFLOW; }
+
 	new_pointer = lone_memory_reallocate(
 		lone->system,
 		actual->as.bytes.data.pointer,
@@ -87,7 +91,7 @@ lone_lisp_bytes_grow(struct lone_lisp *lone, struct lone_lisp_value bytes, size_
 	);
 
 	actual->as.bytes.data.pointer = new_pointer;
-	actual->as.bytes.allocation   = new_allocation;
+	actual->as.bytes.allocation   = granted;
 
 	/* rewrite the NUL at the logical end */
 	new_pointer[count] = '\0';
@@ -99,7 +103,7 @@ void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone, struct lone_lisp_valu
 {
 	struct lone_lisp_heap_value *actual;
 	unsigned char *new_pointer;
-	size_t count, allocation, needed;
+	size_t count, allocation, needed, granted;
 
 	if (!lone_lisp_is_bytes(lone, bytes)) { return; }
 	if (lone_lisp_is_inline_bytes(bytes)) { return; }
@@ -111,8 +115,10 @@ void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone, struct lone_lisp_valu
 	count      = actual->as.bytes.data.count;
 	allocation = actual->as.bytes.allocation;
 	needed     = count + 1;
+	granted    = lone_memory_usable_size(lone->system, needed, 1, 1);
 
-	if (allocation == needed) { return; }
+	/* already as small as the allocation's size class allows */
+	if (allocation == granted) { return; }
 
 	new_pointer = lone_memory_reallocate(
 		lone->system,
@@ -124,7 +130,7 @@ void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone, struct lone_lisp_valu
 	);
 
 	actual->as.bytes.data.pointer = new_pointer;
-	actual->as.bytes.allocation   = needed;
+	actual->as.bytes.allocation   = granted;
 	new_pointer[count]            = '\0';
 }
 
@@ -138,13 +144,13 @@ struct lone_lisp_value lone_lisp_bytes_create_with_capacity(struct lone_lisp *lo
 {
 	struct lone_lisp_heap_value *actual;
 	unsigned char *pointer;
-	size_t allocation;
+	size_t request;
 
-	allocation = capacity + 1;
-	pointer = lone_memory_allocate(lone->system, allocation, 1, 1, LONE_MEMORY_ALLOCATION_FLAGS_NONE);
+	request = capacity + 1;
+	pointer = lone_memory_allocate(lone->system, request, 1, 1, LONE_MEMORY_ALLOCATION_FLAGS_NONE);
 
 	actual = lone_lisp_heap_allocate_value(lone);
-	actual->as.bytes.allocation = allocation;
+	actual->as.bytes.allocation = lone_memory_usable_size(lone->system, request, 1, 1);
 
 	return lone_lisp_buffer_transfer(
 		lone,
