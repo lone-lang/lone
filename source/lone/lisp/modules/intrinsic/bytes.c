@@ -561,6 +561,28 @@ static struct lone_lisp_value lone_lisp_bytes_grow_error_tag(struct lone_lisp *l
 	__builtin_trap();
 }
 
+/* grow target by size bytes and point destination at the old end
+ * caller is supposed to simply copy the data to the destination
+ * all the other bookkeeping is encapsulated into this function
+ */
+static enum lone_lisp_bytes_grow_result
+lone_lisp_bytes_prepare_to_append(struct lone_lisp *lone, struct lone_lisp_value target,
+		size_t size, unsigned char **destination)
+{
+	enum lone_lisp_bytes_grow_result result;
+	struct lone_bytes *buffer;
+
+	result = lone_lisp_bytes_grow(lone, target, size);
+	if (result) { return result; }
+
+	buffer = &lone_lisp_heap_value_of(lone, target)->as.bytes.data;
+	*destination = buffer->pointer + buffer->count;
+	buffer->count += size;
+	buffer->pointer[buffer->count] = '\0';
+
+	return LONE_LISP_BYTES_GROW_SUCCESSFUL;
+}
+
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_8(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_16(sign)
 #define LONE_LISP_BYTES_INTEGER_OVERFLOW_GUARD_32(sign)
