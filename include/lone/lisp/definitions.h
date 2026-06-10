@@ -113,6 +113,62 @@
 #define LONE_LISP_INLINE_LENGTH_MASK       0x07  /* 3 bits for length 0-7 */
 #define LONE_LISP_INLINE_MAX_LENGTH        6
 
+/* ╭────────────────────────────────────────────────────────────────────────╮
+   │                                                                        │
+   │    Inline symbol constant-expression macros.                           │
+   │                                                                        │
+   │    Build the tagged word of an inline symbol from character literals.   │
+   │    The result is an integer constant expression usable as a case       │
+   │    label. Mirrors lone_lisp_inline_create arithmetically.              │
+   │                                                                        │
+   ╰────────────────────────────────────────────────────────────────────────╯ */
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(length)                          \
+        ((long) LONE_LISP_INLINE_TYPE_SYMBOL        |                        \
+         (long) (length) << LONE_LISP_INLINE_LENGTH_SHIFT)
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c, i)                            \
+        ((long) (unsigned char) (c) << (LONE_LISP_DATA_SHIFT + (i) * 8))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_1(c0)                                 \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(1)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_2(c0, c1)                             \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(2)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c1, 1))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_3(c0, c1, c2)                         \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(3)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c1, 1) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c2, 2))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_4(c0, c1, c2, c3)                     \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(4)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c1, 1) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c2, 2) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c3, 3))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_5(c0, c1, c2, c3, c4)                 \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(5)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c1, 1) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c2, 2) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c3, 3) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c4, 4))
+
+#define LONE_LISP_INLINE_SYMBOL_TAGGED_6(c0, c1, c2, c3, c4, c5)             \
+        (LONE_LISP_INLINE_SYMBOL_TAGGED_HEAD(6)     |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c0, 0) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c1, 1) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c2, 2) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c3, 3) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c4, 4) |                        \
+         LONE_LISP_INLINE_SYMBOL_TAGGED_BYTE(c5, 5))
+
 /* Flag bit in an INTERCEPTOR_DELIMITER stack frame.
  * Set while that interceptor is dispatching a signal.
  * The stack walker skips dispatching delimiters so that
