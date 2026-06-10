@@ -281,7 +281,7 @@ struct lone_lisp_text {
 struct lone_lisp_bytes {
 	struct lone_bytes data; /* { count, pointer } where count is the logical length */
 	lone_hash hash;
-	size_t capacity;        /* total allocated capacity plus a trailing NUL byte */
+	size_t allocation;      /* size in bytes including the trailing NUL, or zero for foreign memory */
 };
 
 static_assert(offsetof(struct lone_lisp_text, hash) == offsetof(struct lone_lisp_symbol, hash),
@@ -793,6 +793,7 @@ struct lone_lisp_value lone_lisp_bytes_copy(struct lone_lisp *lone,
 struct lone_lisp_value lone_lisp_bytes_create(struct lone_lisp *lone,
 		size_t count);
 
+/* Both count and capacity exclude the trailing NUL. */
 struct lone_lisp_value lone_lisp_bytes_create_with_capacity(struct lone_lisp *lone,
 		size_t count, size_t capacity);
 
@@ -819,9 +820,12 @@ enum lone_lisp_bytes_grow_result
 lone_lisp_bytes_grow(struct lone_lisp *lone,
 		struct lone_lisp_value bytes, size_t more);
 
-/* Tightens a heap bytes value's capacity to a count + 1 allocation.
- * Does nothing if count already matches capacity, is inline or refers
- * to foreign memory.
+/* Shrinks a heap bytes value's memory allocation
+ * to the smallest possible size that holds its
+ * contents and the trailing NUL. Does nothing
+ * and returns if the bytes value is inline,
+ * if it points to foreign memory or if it has
+ * already been shrunk to fit.
  */
 void lone_lisp_bytes_shrink_to_fit(struct lone_lisp *lone,
 		struct lone_lisp_value bytes);
