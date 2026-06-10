@@ -1,5 +1,5 @@
-(import (lone print set quote) (bytes new append-integer read-u64be))
+(import (lone print set quote) (bytes new append-integer read-scalar))
 
 (set b (new 0))
 (set b (append-integer b 'u64be 1000))
-(print (read-u64be b 0))
+(print (read-scalar b 'u64be 0))

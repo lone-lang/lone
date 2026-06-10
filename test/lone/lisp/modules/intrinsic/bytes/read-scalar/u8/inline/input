@@ -1,0 +1,4 @@
+(import (lone print quote) (bytes read-scalar))
+
+(print (read-scalar b"AB" 'u8 0))
+(print (read-scalar b"AB" 'u8 1))

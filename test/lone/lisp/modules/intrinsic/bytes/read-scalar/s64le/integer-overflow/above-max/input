@@ -1,0 +1,6 @@
+(import (lone print intercept lambda let quote) (bytes new read-scalar write-u8))
+
+(let (buf (new 16))
+  (write-u8 buf 6 128)
+  (print (intercept (('integer-overflow (lambda (v) v))) (read-scalar buf 's64le 0)))
+  (print (intercept (('integer-overflow (lambda (v c) (c 8)))) (read-scalar buf 's64le 0))))

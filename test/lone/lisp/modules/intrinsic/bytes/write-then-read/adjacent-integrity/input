@@ -1,4 +1,8 @@
-(import (lone print set) (bytes new read-u8 write-u8 read-u16 write-u16 read-u32 write-u32))
+(import
+  (lone print set quote)
+  (bytes
+    new read-scalar
+    write-u8 write-u16 write-u32))
 
 (set memory (new 12))
 
@@ -8,16 +12,16 @@
 (write-u8 memory 3 44)
 
 (write-u16 memory 4 5555)
-(print (read-u8 memory 0))
-(print (read-u8 memory 1))
-(print (read-u8 memory 2))
-(print (read-u8 memory 3))
-(print (read-u16 memory 4))
+(print (read-scalar memory 'u8 0))
+(print (read-scalar memory 'u8 1))
+(print (read-scalar memory 'u8 2))
+(print (read-scalar memory 'u8 3))
+(print (read-scalar memory 'u16 4))
 
 (write-u32 memory 8 777777777)
-(print (read-u8 memory 0))
-(print (read-u8 memory 1))
-(print (read-u8 memory 2))
-(print (read-u8 memory 3))
-(print (read-u16 memory 4))
-(print (read-u32 memory 8))
+(print (read-scalar memory 'u8 0))
+(print (read-scalar memory 'u8 1))
+(print (read-scalar memory 'u8 2))
+(print (read-scalar memory 'u8 3))
+(print (read-scalar memory 'u16 4))
+(print (read-scalar memory 'u32 8))

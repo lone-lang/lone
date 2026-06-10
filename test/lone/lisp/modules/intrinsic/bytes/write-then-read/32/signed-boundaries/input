@@ -1,15 +1,19 @@
-(import (lone print set) (bytes new write-s32 read-s32 read-u32 write-u32))
+(import
+  (lone print set quote)
+  (bytes
+    new read-scalar
+    write-s32 write-u32))
 
 (set memory (new 4))
 
 (write-s32 memory 0 -2147483648)
-(print (read-s32 memory 0))
-(print (read-u32 memory 0))
+(print (read-scalar memory 's32 0))
+(print (read-scalar memory 'u32 0))
 
 (write-s32 memory 0 2147483647)
-(print (read-s32 memory 0))
-(print (read-u32 memory 0))
+(print (read-scalar memory 's32 0))
+(print (read-scalar memory 'u32 0))
 
 (write-u32 memory 0 4294967295)
-(print (read-u32 memory 0))
-(print (read-s32 memory 0))
+(print (read-scalar memory 'u32 0))
+(print (read-scalar memory 's32 0))

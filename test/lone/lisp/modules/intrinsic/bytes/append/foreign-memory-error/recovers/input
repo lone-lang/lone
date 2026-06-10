@@ -1,8 +1,8 @@
-(import (lone print set intercept lambda quote) (bytes new append read-u8) (linux auxiliary-vector) (table get))
+(import (lone print set intercept lambda quote) (bytes new append read-scalar) (linux auxiliary-vector) (table get))
 
 (set r (get auxiliary-vector 'random))
 (set b
   (intercept (('foreign-memory-error (lambda (v c) (c (new 0)))))
     (append r b"hello")))
 (print b)
-(print (read-u8 b 0))
+(print (read-scalar b 'u8 0))

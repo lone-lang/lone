@@ -1,0 +1,12 @@
+(import (lone print set intercept lambda quote) (bytes new append read-scalar))
+
+; the handler supplies the missing byte and retries at the same offset
+
+(set b (new 0))
+(append b b"A")
+(print
+  (intercept
+    (('index-error (lambda (offset resume)
+                     (append b b"B")
+                     (resume offset))))
+    (read-scalar b 'u16be 0)))

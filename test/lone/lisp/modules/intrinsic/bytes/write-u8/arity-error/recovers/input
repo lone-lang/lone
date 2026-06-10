@@ -1,7 +1,7 @@
-(import (lone print intercept lambda quote set) (bytes new write-u8 read-u8) (list construct))
+(import (lone print intercept lambda quote set) (bytes new write-u8 read-scalar) (list construct))
 
 (set buf (new 4))
 (intercept
   (('arity-error (lambda (v c) (c (construct buf (construct 0 (construct 99 ())))))))
   (write-u8))
-(print (read-u8 buf 0))
+(print (read-scalar buf 'u8 0))

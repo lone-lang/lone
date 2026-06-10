@@ -1,0 +1,3 @@
+(import (lone print quote) (bytes new read-scalar))
+
+(print (read-scalar (new 2) 'u16be 0))

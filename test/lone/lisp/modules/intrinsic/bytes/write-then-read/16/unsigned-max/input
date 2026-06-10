@@ -1,7 +1,11 @@
-(import (lone print set) (bytes new write-u16 read-u16 read-s16))
+(import
+  (lone print set quote)
+  (bytes
+    new read-scalar
+    write-u16))
 
 (set memory (new 2))
 
 (write-u16 memory 0 65535)
-(print (read-u16 memory 0))
-(print (read-s16 memory 0))
+(print (read-scalar memory 'u16 0))
+(print (read-scalar memory 's16 0))

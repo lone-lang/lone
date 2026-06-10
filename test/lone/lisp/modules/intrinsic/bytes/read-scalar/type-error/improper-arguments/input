@@ -1,0 +1,12 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes read-scalar)
+        (list construct))
+
+(set args (construct b"A" (construct 'u8 0)))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print (identical? v args))
+                    (resume '(b"A" u8 0)))))
+    (apply read-scalar args)))

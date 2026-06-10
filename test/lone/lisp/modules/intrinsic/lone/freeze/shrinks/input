@@ -1,7 +1,7 @@
-(import (lone freeze print set) (bytes new append read-u8))
+(import (lone freeze print set quote) (bytes new append read-scalar))
 
 (set b (new 0 64))
 (set b (append b b"hello"))
 (freeze b)
 (print b)
-(print (read-u8 b 0))
+(print (read-scalar b 'u8 0))

@@ -1,8 +1,8 @@
-(import (lone print set) (bytes new append read-u8))
+(import (lone print set quote) (bytes new append read-scalar))
 
 (set b (new 0))
 (set b (append b b"hello"))
 (set b (append b b" world"))
 (print b)
-(print (read-u8 b 0))
-(print (read-u8 b 6))
+(print (read-scalar b 'u8 0))
+(print (read-scalar b 'u8 6))

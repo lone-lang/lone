@@ -1,0 +1,3 @@
+(import (lone print quote) (bytes new read-scalar))
+
+(print (read-scalar (new 8) 's64le 0))

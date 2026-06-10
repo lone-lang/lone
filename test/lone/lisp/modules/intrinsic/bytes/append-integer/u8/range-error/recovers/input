@@ -1,5 +1,5 @@
-(import (lone print set intercept lambda quote) (bytes new append-integer read-u8))
+(import (lone print set intercept lambda quote) (bytes new append-integer read-scalar))
 
 (set b (new 0))
 (set b (intercept (('range-error (lambda (v c) (c 65)))) (append-integer b 'u8 999)))
-(print (read-u8 b 0))
+(print (read-scalar b 'u8 0))

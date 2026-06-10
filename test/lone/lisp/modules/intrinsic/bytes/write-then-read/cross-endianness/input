@@ -1,4 +1,8 @@
-(import (lone print set) (bytes new write-u16le read-u16le read-u16be))
+(import
+  (lone print set quote)
+  (bytes
+    new read-scalar
+    write-u16le))
 
 (set memory (new 2))
 
@@ -6,7 +10,7 @@
 (write-u16le memory 0 258)
 
 ; read as little-endian: 0x0102 = 258
-(print (read-u16le memory 0))
+(print (read-scalar memory 'u16le 0))
 
 ; read as big-endian: interprets [02 01] as 0x0201 = 513
-(print (read-u16be memory 0))
+(print (read-scalar memory 'u16be 0))
