@@ -473,6 +473,70 @@ READER_GROWTH_BOUNDARY_TEST(4095)
 READER_GROWTH_BOUNDARY_TEST(4096)
 READER_GROWTH_BOUNDARY_TEST(4097)
 
+static size_t write_nested_form(unsigned char *input, size_t depth,
+		char *prefix, unsigned char closing)
+{
+	size_t i, count, length;
+
+	count = 0;
+	length = lone_c_string_length(prefix);
+	for (i = 0; i < depth; ++i) {
+		lone_memory_move(prefix, input + count, length);
+		count += length;
+	}
+
+	input[count++] = '1';
+	if (closing) {
+		lone_memory_set(input + count, closing, depth);
+		count += depth;
+	}
+
+	return count;
+}
+
+static void check_reader_depth(struct lone_test_suite *suite, struct lone_test_case *test,
+		char *prefix, unsigned char closing, enum lone_lisp_tag type)
+{
+	struct reader_test_context *ctx = test->context;
+	struct lone_lisp_reader reader;
+	struct lone_lisp_value value;
+	/* up to four bytes per level for each form: {0 1} */
+	unsigned char input[8 * (LONE_LISP_READER_DEPTH_MAX + 1)];
+	size_t end, count;
+
+	/* both forms are complete, only the second exceeds the limit */
+	end = write_nested_form(input, LONE_LISP_READER_DEPTH_MAX, prefix, closing);
+	input[end] = ' ';
+	count = end + 1;
+	count += write_nested_form(input + count, LONE_LISP_READER_DEPTH_MAX + 1, prefix, closing);
+	lone_lisp_reader_for_bytes(ctx->lone, &reader, LONE_BYTES_VALUE(count, input));
+
+	value = lone_lisp_read(ctx->lone, &reader);
+	if (!lone_test_assert_false(suite, test, reader.status.error)) { return; }
+	lone_test_assert_false(suite, test, reader.status.end_of_input);
+	lone_test_assert_unsigned_long_equal(suite, test, reader.buffer.position.read, end);
+	lone_test_assert_unsigned_long_equal(suite, test, reader.depth, 0);
+	lone_test_assert_int_equal(suite, test, lone_lisp_type_of(value),
+		LONE_LISP_READER_DEPTH_MAX? type : LONE_LISP_TAG_INTEGER);
+
+	(void) lone_lisp_read(ctx->lone, &reader);
+	lone_test_assert_true(suite, test, reader.status.error);
+	lone_test_assert_false(suite, test, reader.status.end_of_input);
+	lone_test_assert_unsigned_long_equal(suite, test, reader.depth, 0);
+}
+
+#define READER_DEPTH_TEST(name, prefix, closing, type)                                            \
+static LONE_TEST_FUNCTION(test_reader_depth_##name)                                               \
+{                                                                                                 \
+	check_reader_depth(suite, test, prefix, closing, LONE_LISP_TAG_##type);                   \
+}
+
+READER_DEPTH_TEST(list,       "(",   ')', LIST)
+READER_DEPTH_TEST(vector,     "[",   ']', VECTOR)
+READER_DEPTH_TEST(table,      "{0 ", '}', TABLE)
+READER_DEPTH_TEST(quote,      "'",    0,  LIST)
+READER_DEPTH_TEST(quasiquote, "`",    0,  LIST)
+
 /* ╭────────────────────────────────────────────────────────────────────────╮
    │                                                                        │
    │    Adversarial input tests verify the reader rejects malformed         │
@@ -880,6 +944,12 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 				test_reader_growth_exact_boundary_4096),
 		LONE_TEST_CASE("reader/growth/exact-boundary/4097",
 				test_reader_growth_exact_boundary_4097),
+
+		LONE_TEST_CASE("reader/depth/list",       test_reader_depth_list),
+		LONE_TEST_CASE("reader/depth/vector",     test_reader_depth_vector),
+		LONE_TEST_CASE("reader/depth/table",      test_reader_depth_table),
+		LONE_TEST_CASE("reader/depth/quote",      test_reader_depth_quote),
+		LONE_TEST_CASE("reader/depth/quasiquote", test_reader_depth_quasiquote),
 
 		LONE_TEST_CASE("reader/error/text/unterminated",
 				test_reader_error_text_unterminated),

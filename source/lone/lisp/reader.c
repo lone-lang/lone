@@ -17,6 +17,7 @@ void lone_lisp_reader_for_bytes(struct lone_lisp *lone,
 	reader->buffer.position.write = bytes.count;
 	reader->status.error = false;
 	reader->status.end_of_input = false;
+	reader->depth = 0;
 }
 
 void lone_lisp_reader_for_file_descriptor(struct lone_lisp *lone,
@@ -29,6 +30,7 @@ void lone_lisp_reader_for_file_descriptor(struct lone_lisp *lone,
 	reader->buffer.position.write = 0;
 	reader->status.error = false;
 	reader->status.end_of_input = false;
+	reader->depth = 0;
 }
 
 void lone_lisp_reader_finalize(struct lone_lisp *lone, struct lone_lisp_reader *reader)
@@ -923,6 +925,40 @@ static struct lone_lisp_value lone_lisp_parse_special_character(struct lone_lisp
 	return lone_lisp_list_build(lone, 2, &symbol, &value);
 }
 
+static struct lone_lisp_value lone_lisp_parse_nested(struct lone_lisp *lone,
+		struct lone_lisp_reader *reader, char character)
+{
+	struct lone_lisp_value value;
+
+	if (reader->depth >= LONE_LISP_READER_DEPTH_MAX) {
+		reader->status.error = true;
+		return lone_lisp_nil();
+	}
+
+	++reader->depth;
+
+	switch (character) {
+	case '\'': case '`':
+		value = lone_lisp_parse_special_character(lone, reader, character);
+		break;
+	case '(':
+		value = lone_lisp_parse_list(lone, reader);
+		break;
+	case '[':
+		value = lone_lisp_parse_vector(lone, reader);
+		break;
+	case '{':
+		value = lone_lisp_parse_table(lone, reader);
+		break;
+	default:
+		__builtin_unreachable();
+	}
+
+	--reader->depth;
+
+	return value;
+}
+
 static struct lone_lisp_value lone_lisp_parse(struct lone_lisp *lone,
 		struct lone_lisp_reader *reader, struct lone_lisp_value token)
 {
@@ -952,13 +988,10 @@ static struct lone_lisp_value lone_lisp_parse(struct lone_lisp *lone,
 		default:
 			return token;
 		case '\'': case '`':
-			return lone_lisp_parse_special_character(lone, reader, character);
 		case '(':
-			return lone_lisp_parse_list(lone, reader);
 		case '[':
-			return lone_lisp_parse_vector(lone, reader);
 		case '{':
-			return lone_lisp_parse_table(lone, reader);
+			return lone_lisp_parse_nested(lone, reader, character);
 		case ')': case ']': case '}':
 			/* unexpected closing bracket */
 			goto error;
