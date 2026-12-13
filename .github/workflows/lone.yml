@@ -28,6 +28,8 @@ jobs:
           - name: aarch64
             runs-on: ubuntu-24.04-arm
             container: menci/archlinuxarm
+            # pacman cannot apply Landlock rules in the hosted ARM container.
+            pacman-options: --disable-sandbox-filesystem
         compiler:
           - name: cc
             env:
@@ -105,7 +107,7 @@ jobs:
       run: pacman-key --init
 
     - name: Update packages and install dependencies
-      run: pacman -Syu --noconfirm base-devel clang lld llvm mold
+      run: pacman -Syu --noconfirm ${{ matrix.platform.pacman-options }} base-devel clang lld llvm mold
 
     - name: Checkout lone repository
       uses: actions/checkout@v4
