@@ -5,6 +5,8 @@
 #include <lone/test.h>
 #include <lone/linux.h>
 
+#include <stdalign.h>
+
 #define JOIN(a, b) a##b
 
 #define PACKED(bits) JOIN(PACKED_, bits)
@@ -12,6 +14,20 @@
 #define PACKED_16    __attribute__((packed))
 #define PACKED_32    __attribute__((packed))
 #define PACKED_64    __attribute__((packed))
+
+/* Packing gets rid of padding bits, making offsets predictable.
+ * The structures themselves must also be aligned as a whole so
+ * that an odd offset actually produces a misaligned address.
+ * For arrays of packed structures, align the array as a whole
+ * to eliminate padding between elements.
+ */
+#define PACKED_ALIGNED(bits) JOIN(PACKED_ALIGNED_, bits)
+#define PACKED_ALIGNED_8
+#define PACKED_ALIGNED_16    __attribute__((packed, aligned(alignof(lone_u16))))
+#define PACKED_ALIGNED_32    __attribute__((packed, aligned(alignof(lone_u32))))
+#define PACKED_ALIGNED_64    __attribute__((packed, aligned(alignof(lone_u64))))
+
+#define ALIGNED(bits) __attribute__((aligned(alignof(lone_u##bits))))
 
 #define LONE_TYPES_TEST_NAME(sign, bits, operation, alignment) \
 	"lone/types/" #sign #bits "/" #operation "/" #alignment
@@ -33,7 +49,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_TEST_FUNCTION(sign, bits,                  
 static LONE_TEST_FUNCTION(LONE_TYPES_TEST_FUNCTION(sign, bits,                                     \
 			read, unaligned))                                                          \
 {                                                                                                  \
-	struct PACKED(bits) {                                                                      \
+	struct PACKED_ALIGNED(bits) {                                                              \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
 	} unaligned = { 0, constant };                                                             \
@@ -57,7 +73,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_TEST_FUNCTION(sign, bits,                  
 static LONE_TEST_FUNCTION(LONE_TYPES_TEST_FUNCTION(sign, bits,                                     \
 			write, unaligned))                                                         \
 {                                                                                                  \
-	struct PACKED(bits) {                                                                      \
+	struct PACKED_ALIGNED(bits) {                                                              \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
 	} unaligned = {0};                                                                         \
@@ -136,7 +152,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_EDGE_TEST_FUNCTION(sign, bits, read, aligne
 #define LONE_TYPES_EDGE_TEST_READ_UNALIGNED(sign, bits, variant, constant)                            \
 static LONE_TEST_FUNCTION(LONE_TYPES_EDGE_TEST_FUNCTION(sign, bits, read, unaligned, variant))        \
 {                                                                                                     \
-	struct PACKED(bits) {                                                                         \
+	struct PACKED_ALIGNED(bits) {                                                                 \
 		unsigned char byte;                                                                   \
 		lone_##sign##bits value;                                                              \
 	} unaligned = { 0, constant };                                                                \
@@ -158,7 +174,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_EDGE_TEST_FUNCTION(sign, bits, write, align
 #define LONE_TYPES_EDGE_TEST_WRITE_UNALIGNED(sign, bits, variant, constant)                           \
 static LONE_TEST_FUNCTION(LONE_TYPES_EDGE_TEST_FUNCTION(sign, bits, write, unaligned, variant))       \
 {                                                                                                     \
-	struct PACKED(bits) {                                                                         \
+	struct PACKED_ALIGNED(bits) {                                                                 \
 		unsigned char byte;                                                                   \
 		lone_##sign##bits value;                                                              \
 	} unaligned = {0};                                                                            \
@@ -242,7 +258,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_ROUND_TRIP_TEST_FUNCTION(sign, bits, aligne
 #define LONE_TYPES_ROUND_TRIP_TEST_UNALIGNED(sign, bits, constant)                                    \
 static LONE_TEST_FUNCTION(LONE_TYPES_ROUND_TRIP_TEST_FUNCTION(sign, bits, unaligned))                 \
 {                                                                                                     \
-	struct PACKED(bits) {                                                                         \
+	struct PACKED_ALIGNED(bits) {                                                                 \
 		unsigned char byte;                                                                   \
 		lone_##sign##bits value;                                                              \
 	} unaligned = {0};                                                                            \
@@ -290,7 +306,7 @@ LONE_TYPES_ROUND_TRIP_TEST_UNALIGNED(s, 64,    -1234567891011121314)
 #define LONE_TYPES_NO_CLOBBER_TEST(sign, bits, constant)                                               \
 static LONE_TEST_FUNCTION(LONE_TYPES_NO_CLOBBER_TEST_FUNCTION(sign, bits))                             \
 {                                                                                                     \
-	struct __attribute__((packed)) {                                                               \
+	struct PACKED_ALIGNED(bits) {                                                                  \
 		unsigned char before;                                                                 \
 		lone_##sign##bits value;                                                              \
 		unsigned char after;                                                                  \
@@ -332,7 +348,7 @@ LONE_TYPES_NO_CLOBBER_TEST(s, 64, -1234567891011121314)
 #define LONE_TYPES_OFFSET_TEST_READ(sign, bits, offset, constant)                                     \
 static LONE_TEST_FUNCTION(LONE_TYPES_OFFSET_TEST_FUNCTION(sign, bits, read, offset))                  \
 {                                                                                                     \
-	struct __attribute__((packed)) {                                                               \
+	struct PACKED_ALIGNED(bits) {                                                                  \
 		unsigned char padding[offset];                                                        \
 		lone_##sign##bits value;                                                              \
 	} unaligned = {{0}, constant};                                                                \
@@ -344,7 +360,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_OFFSET_TEST_FUNCTION(sign, bits, read, offs
 #define LONE_TYPES_OFFSET_TEST_WRITE(sign, bits, offset, constant)                                    \
 static LONE_TEST_FUNCTION(LONE_TYPES_OFFSET_TEST_FUNCTION(sign, bits, write, offset))                 \
 {                                                                                                     \
-	struct __attribute__((packed)) {                                                               \
+	struct PACKED_ALIGNED(bits) {                                                                  \
 		unsigned char padding[offset];                                                        \
 		lone_##sign##bits value;                                                              \
 	} unaligned = {{0}, 0};                                                                       \
@@ -415,7 +431,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_TEST_FUNCTION(sign, bits,            
 	struct PACKED(bits) {                                                                      \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
-	} values[] = { {0}, {0}, { 0, constant }, {0}, {0} };                                      \
+	} values[] ALIGNED(bits) = { {0}, {0}, { 0, constant }, {0}, {0} };                        \
 	struct lone_bytes bytes = { sizeof(values), (unsigned char *) &values };                   \
 	struct lone_optional_##sign##bits actual = { false, 0 };                                   \
 	                                                                                           \
@@ -432,7 +448,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_TEST_FUNCTION(sign, bits,            
 	struct PACKED(bits) {                                                                      \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
-	} values[] = { {0}, {0}, { 0, constant }, {0}, {0} };                                      \
+	} values[] ALIGNED(bits) = { {0}, {0}, { 0, constant }, {0}, {0} };                        \
 	struct lone_bytes bytes = { sizeof(values), (unsigned char *) &values };                   \
 	struct lone_optional_##sign##bits actual = { false, 0 };                                   \
 	                                                                                           \
@@ -479,7 +495,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_TEST_FUNCTION(sign, bits,            
 	struct PACKED(bits) {                                                                      \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
-	} values[] = { {0}, {0}, {0}, {0}, {0} };                                                  \
+	} values[] ALIGNED(bits) = { {0}, {0}, {0}, {0}, {0} };                                    \
 	struct lone_bytes bytes = { sizeof(values), (unsigned char *) &values };                   \
 	bool written = false;                                                                      \
 	                                                                                           \
@@ -500,7 +516,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_TEST_FUNCTION(sign, bits,            
 	struct PACKED(bits) {                                                                      \
 		unsigned char byte;                                                                \
 		lone_##sign##bits value;                                                           \
-	} values[] = { {0}, {0}, {0}, {0}, {0} };                                                  \
+	} values[] ALIGNED(bits) = { {0}, {0}, {0}, {0}, {0} };                                    \
 	struct lone_bytes bytes = { sizeof(values), (unsigned char *) &values };                   \
 	bool written = false;                                                                      \
 	                                                                                           \
@@ -600,7 +616,7 @@ LONE_TYPES_BYTES_TEST_WRITE_UNALIGNED_OUT_OF_BOUNDS(s, 64, -1234567891011121314)
 static LONE_TEST_FUNCTION(LONE_TYPES_ENDIAN_TEST_FUNCTION(sign, bits,                              \
 			read, endian, alignment))                                                  \
 {                                                                                                  \
-	unsigned char bytes[] = { __VA_ARGS__ };                                                   \
+	unsigned char bytes[] ALIGNED(bits) = { __VA_ARGS__ };                                     \
 	                                                                                           \
 	lone_test_assert_##sign##bits##_equal(suite, test,                                         \
 			lone_##sign##bits##endian##_read(bytes + offset), constant);               \
@@ -610,7 +626,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_ENDIAN_TEST_FUNCTION(sign, bits,           
 static LONE_TEST_FUNCTION(LONE_TYPES_ENDIAN_TEST_FUNCTION(sign, bits,                              \
 			write, endian, alignment))                                                 \
 {                                                                                                  \
-	unsigned char actual[sizeof(lone_##sign##bits) + offset] = {0};                            \
+	unsigned char actual[sizeof(lone_##sign##bits) + offset] ALIGNED(bits) = {0};              \
 	unsigned char expected[] = { __VA_ARGS__ };                                                \
 	                                                                                           \
 	lone_##sign##bits##endian##_write(actual + offset, constant);                              \
@@ -693,7 +709,7 @@ LONE_TYPES_ENDIAN_TEST_WRITE(s, 64, be, unaligned, 0x0102030405060708, 1, 0x01, 
 static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,                        \
 			read, endian, alignment, within_bounds))                                   \
 {                                                                                                  \
-	unsigned char data[] = { __VA_ARGS__ };                                                    \
+	unsigned char data[] ALIGNED(bits) = { __VA_ARGS__ };                                      \
 	struct lone_bytes bytes = { .count = sizeof(data), .pointer = data };                      \
 	struct lone_optional_##sign##bits actual;                                                  \
 	                                                                                           \
@@ -708,7 +724,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,     
 static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,                        \
 			read, endian, alignment, out_of_bounds))                                   \
 {                                                                                                  \
-	unsigned char data[] = { __VA_ARGS__ };                                                    \
+	unsigned char data[] ALIGNED(bits) = { __VA_ARGS__ };                                      \
 	struct lone_bytes bytes = { .count = sizeof(data), .pointer = data };                      \
 	struct lone_optional_##sign##bits actual;                                                  \
 	                                                                                           \
@@ -722,7 +738,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,     
 static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,                        \
 			write, endian, alignment, within_bounds))                                  \
 {                                                                                                  \
-	unsigned char actual[sizeof(lone_##sign##bits) + offset] = {0};                            \
+	unsigned char actual[sizeof(lone_##sign##bits) + offset] ALIGNED(bits) = {0};              \
 	unsigned char expected[] = { __VA_ARGS__ };                                                \
 	struct lone_bytes bytes = { .count = sizeof(actual), .pointer = actual };                  \
 	bool written = false;                                                                      \
@@ -739,7 +755,7 @@ static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,     
 static LONE_TEST_FUNCTION(LONE_TYPES_BYTES_ENDIAN_TEST_FUNCTION(sign, bits,                        \
 			write, endian, alignment, out_of_bounds))                                  \
 {                                                                                                  \
-	unsigned char actual[sizeof(lone_##sign##bits) + offset] = {0};                            \
+	unsigned char actual[sizeof(lone_##sign##bits) + offset] ALIGNED(bits) = {0};              \
 	struct lone_bytes bytes = { .count = sizeof(actual), .pointer = actual };                  \
 	bool written = false;                                                                      \
 	                                                                                           \
