@@ -268,19 +268,26 @@ size_t lone_c_string_length(char *c_string)
 	return length - 1;
 }
 
-/* Compilers emit calls to mem* functions even with -nostdlib */
+/* even with -nostdlib the compiler can emit calls to these functions
+   the used attribute is required to keep the symbols visible after LTO
+   without it LTO builds that emit calls to the mem* functions can fail
+   the linker can still delete needless symbols during garbage collection */
+
+__attribute__((used))
 void *memset(void *to, int byte, size_t count)
 {
 	lone_memory_set(to, (unsigned char) byte, count);
 	return to;
 }
 
+__attribute__((used))
 void *memcpy(void *to, const void *from, size_t count)
 {
 	lone_memory_move(from, to, count);
 	return to;
 }
 
+__attribute__((used))
 void *memmove(void *to, const void *from, size_t count)
 {
 	memcpy(to, from, count);
