@@ -1,6 +1,0 @@
-(import (lone print intercept lambda quote set) (bytes new append-integer) (list construct))
-
-(set b (new 0))
-(print (intercept (('arity-error (lambda (v) v))) (append-integer b 'u8 65 99)))
-(print (intercept (('arity-error (lambda (v c) (c (construct b '(u16be 16706))))))
-  (append-integer b 'u8 65 99)))

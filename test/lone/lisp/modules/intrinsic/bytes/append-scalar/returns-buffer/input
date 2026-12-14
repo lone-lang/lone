@@ -1,0 +1,6 @@
+(import (lone identical? print quote set) (bytes new append append-scalar))
+
+(set b (new 0))
+(append b "A")
+(print (identical? b (append-scalar b 'u16be 16963)))
+(print (append b 'D))

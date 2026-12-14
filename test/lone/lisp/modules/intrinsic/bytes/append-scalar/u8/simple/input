@@ -1,0 +1,9 @@
+(import (lone print set quote) (bytes new append-scalar read-scalar))
+
+(set b (new 0))
+(set b (append-scalar b 'u8 65))
+(set b (append-scalar b 'u8 66))
+(set b (append-scalar b 'u8 67))
+(print b)
+(print (read-scalar b 'u8 0))
+(print (read-scalar b 'u8 2))

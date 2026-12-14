@@ -33,8 +33,8 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 	lone_lisp_module_export_primitive(lone, module, "append",
 			"bytes_append", lone_lisp_primitive_bytes_append, module, flags);
 
-	lone_lisp_module_export_primitive(lone, module, "append-integer",
-			"bytes_append_integer", lone_lisp_primitive_bytes_append_integer, module, flags);
+	lone_lisp_module_export_primitive(lone, module, "append-scalar",
+			"bytes_append_scalar", lone_lisp_primitive_bytes_append_scalar, module, flags);
 
 	lone_lisp_module_export_primitive(lone, module, "from-text",
 			"bytes_from_text", lone_lisp_primitive_bytes_from_text, module, flags);
@@ -757,14 +757,14 @@ validate_source:
 
 /* ╭────────────────────────────────────────────────────────────────────────────────╮
    │                                                                                │
-   │    (append-integer target type value)                                          │
+   │    (append-scalar target type value)                                           │
    │                                                                                │
    │    Encode an integer as bytes with the specified format and append it          │
    │    to the target bytes value. Grow the target as needed and then return it.    │
    │                                                                                │
    ╰────────────────────────────────────────────────────────────────────────────────╯ */
 
-LONE_LISP_PRIMITIVE(bytes_append_integer)
+LONE_LISP_PRIMITIVE(bytes_append_scalar)
 {
 	struct lone_lisp_value arguments, target, type, value;
 	enum lone_lisp_bytes_grow_result result;

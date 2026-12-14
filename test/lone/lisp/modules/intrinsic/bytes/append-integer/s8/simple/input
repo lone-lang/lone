@@ -1,5 +1,0 @@
-(import (lone print set quote) (bytes new append-integer read-scalar))
-
-(set b (new 0))
-(set b (append-integer b 's8 -5))
-(print (read-scalar b 's8 0))

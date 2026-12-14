@@ -1,4 +1,0 @@
-(import (lone print intercept lambda quote set) (bytes new append-integer))
-
-(set b (new 0))
-(print (intercept (('type-error (lambda (v) v))) (append-integer b 'u17le 65)))

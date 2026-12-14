@@ -1,0 +1,15 @@
+(import (lone apply identical? intercept lambda print quote set)
+        (bytes append-scalar new)
+        (list construct))
+
+(set b (new 0))
+(set args (construct b (construct 'u8 65)))
+
+(print (intercept (('type-error (lambda (v c)
+                    (print (identical? v args))
+                    (c (construct b '(u8 65))))))
+  (apply append-scalar args)))
+
+(print (intercept (('type-error (lambda (v) (identical? v args))))
+  (intercept (('arity-error (lambda (v c) (c args))))
+    (append-scalar b))))

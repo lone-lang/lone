@@ -1,6 +1,6 @@
-(import (lone print set) (bytes new append-integer read-scalar) (text to-symbol))
+(import (lone print set) (bytes new append-scalar read-scalar) (text to-symbol))
 
 (set b (new 0))
-(append-integer b (to-symbol "u16le") 16706)
+(append-scalar b (to-symbol "u16le") 16706)
 (print (read-scalar b (to-symbol "u16le") 0))
 (print (read-scalar b (to-symbol "u8") 0))

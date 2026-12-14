@@ -1,0 +1,5 @@
+(import (lone print set intercept lambda quote) (bytes new append-scalar read-scalar))
+
+(set b (new 0))
+(set b (intercept (('type-error (lambda (v c) (c 90)))) (append-scalar b 'u8 "x")))
+(print (read-scalar b 'u8 0))

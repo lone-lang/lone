@@ -1,0 +1,7 @@
+(import (lone print intercept lambda quote set) (bytes new append-scalar))
+
+(set b (new 0))
+(print (intercept (('type-error (lambda (v) 'caught-type-error)))
+  (intercept (('range-error (lambda (v c) (c "a"))))
+    (append-scalar b 'u8 999))))
+(print b)

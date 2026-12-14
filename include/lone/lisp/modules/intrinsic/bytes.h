@@ -18,7 +18,7 @@ LONE_LISP_PRIMITIVE(bytes_new);
 LONE_LISP_PRIMITIVE(bytes_is_zero);
 
 LONE_LISP_PRIMITIVE(bytes_append);
-LONE_LISP_PRIMITIVE(bytes_append_integer);
+LONE_LISP_PRIMITIVE(bytes_append_scalar);
 LONE_LISP_PRIMITIVE(bytes_from_text);
 LONE_LISP_PRIMITIVE(bytes_slice);
 LONE_LISP_PRIMITIVE(bytes_concatenate);

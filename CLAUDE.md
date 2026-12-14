@@ -374,10 +374,11 @@ Eight built-in modules, registered at startup:
   - `vector` — `get`, `set`, `slice`, `each`, `count`
   - `table` — `get`, `set`, `delete`, `each`, `count`
   - `text` — `to-symbol`, `join`, `concatenate`
-  - `bytes` — `new` (growable; optional capacity), `zero?`, `append`,
-    `append-integer`, plus typed readers and writers for
-    u8/s8/u16/s16/u32/s32/u64/s64 in native, little-endian,
-    and big-endian byte orders
+  - `bytes` — `new` (growable, optional capacity), `count`, `reserve`,
+    `zero?`, `from-text`, `slice`, `concatenate` and `append`.
+    `width`, `read-scalar`, `write-scalar` and `append-scalar` accept
+    the same type symbols for signed and unsigned 8-, 16-, 32- and
+    64-bit integers in native, little-endian or big-endian byte order.
   - `linux` — `system-call` primitive, plus values:
     `argument-count`, `arguments`, `environment`,
     `auxiliary-vector`, `system-call-table`

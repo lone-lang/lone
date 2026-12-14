@@ -1,0 +1,5 @@
+(import (lone print set quote) (bytes new append-scalar))
+
+(set b (new 0))
+(set b (append-scalar b 'u64le 18368730161825351))
+(print b)
