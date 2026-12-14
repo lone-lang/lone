@@ -519,8 +519,9 @@ static void check_reader_depth(struct lone_test_suite *suite, struct lone_test_c
 	lone_test_assert_int_equal(suite, test, lone_lisp_type_of(value),
 		LONE_LISP_READER_DEPTH_MAX? type : LONE_LISP_TAG_INTEGER);
 
-	(void) lone_lisp_read(ctx->lone, &reader);
+	value = lone_lisp_read(ctx->lone, &reader);
 	lone_test_assert_true(suite, test, reader.status.error);
+	lone_test_assert_true(suite, test, lone_lisp_is_nil(value));
 	lone_test_assert_false(suite, test, reader.status.end_of_input);
 	lone_test_assert_unsigned_long_equal(suite, test, reader.depth, 0);
 }
@@ -555,13 +556,15 @@ static LONE_TEST_FUNCTION(test_reader_error_##name)                             
 {                                                                                                 \
 	struct reader_test_context *ctx = test->context;                                          \
 	struct lone_lisp_reader reader;                                                           \
+	struct lone_lisp_value value;                                                             \
 	unsigned char input[] = literal;                                                          \
 	struct lone_bytes bytes = { .pointer = input, .count = sizeof(input) - 1 };               \
                                                                                                   \
 	lone_lisp_reader_for_bytes(ctx->lone, &reader, bytes);                                    \
-	(void) lone_lisp_read(ctx->lone, &reader);                                                \
+	value = lone_lisp_read(ctx->lone, &reader);                                               \
                                                                                                   \
 	lone_test_assert_true(suite, test, reader.status.error);                                  \
+	lone_test_assert_true(suite, test, lone_lisp_is_nil(value));                              \
 }
 
 READER_ERROR_BYTES_TEST(text_unterminated,          "\"abc")
@@ -575,6 +578,8 @@ READER_ERROR_BYTES_TEST(bytes_literal_no_separator, "b\"abc\"x")
 READER_ERROR_BYTES_TEST(number_no_separator,        "123abc")
 READER_ERROR_BYTES_TEST(symbol_quote_terminator,    "abc\"")
 READER_ERROR_BYTES_TEST(symbol_comment_terminator,  "abc;")
+READER_ERROR_BYTES_TEST(quote_invalid_operand,      "')")
+READER_ERROR_BYTES_TEST(quasiquote_invalid_operand, "`\"abc")
 READER_ERROR_BYTES_TEST(list_unterminated,          "(a b")
 READER_ERROR_BYTES_TEST(list_mismatched_square,     "(a]")
 READER_ERROR_BYTES_TEST(list_mismatched_curly,      "(a}")
@@ -975,6 +980,10 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 				test_reader_error_symbol_quote_terminator),
 		LONE_TEST_CASE("reader/error/symbol/comment-terminator",
 				test_reader_error_symbol_comment_terminator),
+		LONE_TEST_CASE("reader/error/quote/invalid-operand",
+				test_reader_error_quote_invalid_operand),
+		LONE_TEST_CASE("reader/error/quasiquote/invalid-operand",
+				test_reader_error_quasiquote_invalid_operand),
 		LONE_TEST_CASE("reader/error/list/unterminated",
 				test_reader_error_list_unterminated),
 		LONE_TEST_CASE("reader/error/list/mismatched/square",

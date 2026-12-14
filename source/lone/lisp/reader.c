@@ -921,6 +921,7 @@ static struct lone_lisp_value lone_lisp_parse_special_character(struct lone_lisp
 
 	symbol = lone_lisp_intern_c_string(lone, c_string);
 	value = lone_lisp_parse(lone, reader, lone_lisp_lex(lone, reader));
+	if (reader->status.error) { return lone_lisp_nil(); }
 
 	return lone_lisp_list_build(lone, 2, &symbol, &value);
 }
