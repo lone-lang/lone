@@ -12,6 +12,8 @@ It has zero dependencies, not even the C standard library.
 (system-call 'write 1 "Hello, world!" 13)
 ```
 
+To report a bug or send a patch, see [Contributing to Lone](CONTRIBUTING.md).
+
 ## Features
 
  - Data types
