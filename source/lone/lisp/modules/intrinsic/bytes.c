@@ -1861,10 +1861,11 @@ capacity_error:
    │                                                                                │
    ╰────────────────────────────────────────────────────────────────────────────────╯ */
 
-LONE_LISP_PRIMITIVE(bytes_count)
+static long unary_bytes_operation(struct lone_lisp *lone,
+		struct lone_lisp_machine *machine, long step,
+		struct lone_lisp_value (*operation)(struct lone_lisp *, struct lone_lisp_value))
 {
 	struct lone_lisp_value arguments, bytes;
-	size_t count;
 
 	switch (step) {
 	case 0: /* called with arguments: (bytes) */
@@ -1903,9 +1904,7 @@ validate_bytes:
 		goto bytes_error;
 	}
 
-	count = lone_lisp_bytes_of(lone, &bytes).count;
-
-	lone_lisp_machine_push_value(lone, machine, lone_lisp_integer_create((lone_lisp_integer) count));
+	lone_lisp_machine_push_value(lone, machine, operation(lone, bytes));
 	return 0;
 
 arguments_error:
@@ -1931,4 +1930,15 @@ bytes_error:
 			lone->symbols.tags.type_error,
 			bytes
 		);
+}
+
+static struct lone_lisp_value count_bytes(struct lone_lisp *lone, struct lone_lisp_value bytes)
+{
+	size_t count = lone_lisp_bytes_of(lone, &bytes).count;
+	return lone_lisp_integer_create((lone_lisp_integer) count);
+}
+
+LONE_LISP_PRIMITIVE(bytes_count)
+{
+	return unary_bytes_operation(lone, machine, step, count_bytes);
 }
