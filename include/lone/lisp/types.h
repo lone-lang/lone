@@ -679,6 +679,10 @@ struct lone_lisp_value lone_lisp_table_create_from_shape(struct lone_lisp *lone,
 struct lone_lisp_value lone_lisp_table_get(struct lone_lisp *lone, struct lone_lisp_value table,
 		struct lone_lisp_value key);
 
+/* Search only this table. A key bound to nil is present. */
+struct lone_lisp_optional_value lone_lisp_table_get_own(struct lone_lisp *lone,
+		struct lone_lisp_value table, struct lone_lisp_value key);
+
 void lone_lisp_table_set(struct lone_lisp *lone, struct lone_lisp_value table,
 		struct lone_lisp_value key, struct lone_lisp_value value);
 

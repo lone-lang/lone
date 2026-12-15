@@ -459,7 +459,7 @@ void lone_lisp_table_set(struct lone_lisp *lone, struct lone_lisp_value table,
 	lone_lisp_table_hash_set(lone, table, key, value);
 }
 
-struct lone_lisp_value lone_lisp_table_get(struct lone_lisp *lone,
+struct lone_lisp_optional_value lone_lisp_table_get_own(struct lone_lisp *lone,
 		struct lone_lisp_value table, struct lone_lisp_value key)
 {
 	struct lone_lisp_heap_value *heap_value;
@@ -477,30 +477,42 @@ struct lone_lisp_value lone_lisp_table_get(struct lone_lisp *lone,
 
 		for (i = 0; i < shape->count; ++i) {
 			if (lone_lisp_table_shape_key_matches(lone, shape->keys[i], key)) {
-				return actual->shaped.values[i];
+				return (struct lone_lisp_optional_value) {
+					.present = true,
+					.value = actual->shaped.values[i],
+				};
 			}
 		}
-
-		if (!lone_lisp_is_nil(actual->prototype)) {
-			return lone_lisp_table_get(lone, actual->prototype, key);
-		}
-
-		return lone_lisp_nil();
-	}
-
-	indexes  = actual->hash.indexes;
-	entries  = actual->hash.entries;
-	capacity = actual->capacity;
-
-	i = lone_lisp_table_entry_find_index_for(lone, key, indexes, entries, capacity);
-
-	if (lone_lisp_table_is_used(indexes, i)) {
-		return entries[indexes[i]].value;
-	} else if (!lone_lisp_is_nil(actual->prototype)) {
-		return lone_lisp_table_get(lone, actual->prototype, key);
 	} else {
-		return lone_lisp_nil();
+		indexes  = actual->hash.indexes;
+		entries  = actual->hash.entries;
+		capacity = actual->capacity;
+
+		i = lone_lisp_table_entry_find_index_for(lone, key, indexes, entries, capacity);
+
+		if (lone_lisp_table_is_used(indexes, i)) {
+			return (struct lone_lisp_optional_value) {
+				.present = true,
+				.value = entries[indexes[i]].value,
+			};
+		}
 	}
+
+	return (struct lone_lisp_optional_value) { .present = false };
+}
+
+struct lone_lisp_value lone_lisp_table_get(struct lone_lisp *lone,
+		struct lone_lisp_value table, struct lone_lisp_value key)
+{
+	struct lone_lisp_optional_value result;
+
+	do {
+		result = lone_lisp_table_get_own(lone, table, key);
+		if (result.present) { return result.value; }
+		table = lone_lisp_heap_value_of(lone, table)->as.table.prototype;
+	} while (!lone_lisp_is_nil(table));
+
+	return lone_lisp_nil();
 }
 
 static struct lone_lisp_value lone_lisp_table_get_by(struct lone_lisp *lone, struct lone_lisp_value table,
