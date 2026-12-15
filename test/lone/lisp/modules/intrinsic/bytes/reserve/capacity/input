@@ -1,0 +1,14 @@
+(import (lone equal? print set)
+        (bytes capacity count from-text reserve)
+        (math + >))
+
+(set b (from-text "*"))
+(set before (capacity b))
+
+(reserve b before)
+(print (equal? (capacity b) before))
+
+(reserve b (+ before 1))
+(print (> (capacity b) before))
+(print (count b))
+(print b)
