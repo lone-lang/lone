@@ -1,0 +1,8 @@
+(import (lone intercept lambda print quote) (bytes capacity))
+
+(print
+  (intercept
+    (('arity-error (lambda (args resume)
+                     (print args)
+                     (resume '(b"abc")))))
+    (capacity)))

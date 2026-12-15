@@ -1,0 +1,6 @@
+(import (lone equal? print) (bytes capacity new) (math >=))
+
+(print (capacity b""))
+(print (capacity b"abc"))
+(print (>= (capacity (new 0 2048)) 2048))
+(print (equal? (capacity b"abcdefgh") (capacity (new 8))))

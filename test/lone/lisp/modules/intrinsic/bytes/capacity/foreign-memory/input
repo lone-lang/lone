@@ -1,0 +1,3 @@
+(import (lone print quote) (bytes capacity) (linux auxiliary-vector) (table get))
+
+(print (capacity (get auxiliary-vector 'random)))

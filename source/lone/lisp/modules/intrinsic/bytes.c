@@ -60,6 +60,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 	lone_lisp_module_export_primitive(lone, module, "count",
 			"bytes_count", lone_lisp_primitive_bytes_count, module, flags);
 
+	lone_lisp_module_export_primitive(lone, module, "capacity",
+			"bytes_capacity", lone_lisp_primitive_bytes_capacity, module, flags);
+
 	lone_lisp_module_export_primitive(lone, module, "empty?",
 			"bytes_is_empty", lone_lisp_primitive_bytes_is_empty, module, flags);
 
@@ -1860,6 +1863,12 @@ capacity_error:
    │    Return the number of bytes in the value, including null bytes.              │
    │    The implicit trailing NUL and unused capacity are not counted.              │
    │                                                                                │
+   │    (capacity bytes) → integer                                                  │
+   │                                                                                │
+   │    Returns the number of data bytes that fit in the allocation.                │
+   │    This includes unused space and excludes the implicit trailing NUL.          │
+   │    For inline and foreign bytes, the capacity equals the count.                │
+   │                                                                                │
    │    (empty? bytes) → boolean                                                    │
    │                                                                                │
    │    True if the count is zero, false otherwise.                                 │
@@ -1952,6 +1961,21 @@ static struct lone_lisp_value count_bytes(struct lone_lisp *lone, struct lone_li
 	return lone_lisp_integer_create((lone_lisp_integer) count);
 }
 
+static struct lone_lisp_value capacity_of(struct lone_lisp *lone, struct lone_lisp_value bytes)
+{
+	struct lone_lisp_heap_value *actual;
+	size_t capacity;
+
+	if (lone_lisp_is_inline_bytes(bytes)) { return count_bytes(lone, bytes); }
+
+	actual = lone_lisp_heap_value_of(lone, bytes);
+	capacity = actual->should_deallocate_bytes
+		? actual->as.bytes.allocation - 1
+		: actual->as.bytes.data.count;
+
+	return lone_lisp_integer_create((lone_lisp_integer) capacity);
+}
+
 static struct lone_lisp_value is_empty(struct lone_lisp *lone, struct lone_lisp_value bytes)
 {
 	return lone_lisp_boolean_for(lone_lisp_bytes_of(lone, &bytes).count == 0);
@@ -1966,6 +1990,11 @@ static struct lone_lisp_value is_foreign(struct lone_lisp *lone, struct lone_lis
 LONE_LISP_PRIMITIVE(bytes_count)
 {
 	return unary_bytes_operation(lone, machine, step, count_bytes);
+}
+
+LONE_LISP_PRIMITIVE(bytes_capacity)
+{
+	return unary_bytes_operation(lone, machine, step, capacity_of);
 }
 
 LONE_LISP_PRIMITIVE(bytes_is_empty)

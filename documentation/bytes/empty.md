@@ -20,7 +20,7 @@ so `(new 0)` is equivalent to `(new 0 0)`.
 
 The requested capacity must be at least as large
 as the count. The allocator may provide more space
-than requested.
+than requested. `(capacity b)` queries it.
 
 If the intent is to gradually append 2048 bytes,
 the space can be reserved ahead of time. With an
