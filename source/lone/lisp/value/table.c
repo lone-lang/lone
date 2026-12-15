@@ -462,15 +462,17 @@ void lone_lisp_table_set(struct lone_lisp *lone, struct lone_lisp_value table,
 struct lone_lisp_value lone_lisp_table_get(struct lone_lisp *lone,
 		struct lone_lisp_value table, struct lone_lisp_value key)
 {
+	struct lone_lisp_heap_value *heap_value;
 	struct lone_lisp_table *actual;
 	struct lone_lisp_shape *shape;
 	struct lone_lisp_table_entry *entries;
 	size_t *indexes;
 	size_t capacity, i;
 
-	actual = &lone_lisp_heap_value_of(lone, table)->as.table;
+	heap_value = lone_lisp_heap_value_of(lone, table);
+	actual     = &heap_value->as.table;
 
-	if (lone_lisp_table_is_shaped(lone, table)) {
+	if (heap_value->shaped) {
 		shape = &lone_lisp_heap_value_of(lone, actual->shaped.shape)->as.shape;
 
 		for (i = 0; i < shape->count; ++i) {
