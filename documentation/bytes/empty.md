@@ -4,7 +4,7 @@
 The new object can grow. The literal is frozen.
 
 Although logically empty, both values still have
-an implicit trailing null byte. The new object
+an implicit [trailing null byte](trailing-nul.md). The new object
 can also have its memory capacity managed
 independently of the byte count.
 
