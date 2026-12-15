@@ -1,7 +1,12 @@
-(import (lone freeze print set quote) (bytes new append read-scalar))
+(import (lone equal? freeze print set quote)
+        (bytes new append capacity count read-scalar)
+        (math <))
 
 (set b (new 0 64))
 (set b (append b b"hello"))
+(set before (capacity b))
 (freeze b)
+(print (< (capacity b) before))
+(print (equal? (capacity b) (capacity (new (count b)))))
 (print b)
 (print (read-scalar b 'u8 0))
