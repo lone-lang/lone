@@ -1,0 +1,11 @@
+(import (lone intercept lambda print quote)
+        (bytes foreign?)
+        (linux auxiliary-vector)
+        (table get))
+
+(print
+  (intercept
+    (('type-error (lambda (v resume)
+                    (print v)
+                    (resume (get auxiliary-vector 'random)))))
+    (foreign? 42)))

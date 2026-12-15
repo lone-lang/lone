@@ -1,0 +1,10 @@
+(import (lone equal? print quote set)
+        (bytes foreign? slice)
+        (linux auxiliary-vector)
+        (table get))
+
+(set b (get auxiliary-vector 'random))
+(set copy (slice b 0))
+(print (equal? b copy))
+(print (foreign? b))
+(print (foreign? copy))

@@ -28,5 +28,6 @@ LONE_LISP_PRIMITIVE(bytes_write_scalar);
 LONE_LISP_PRIMITIVE(bytes_reserve);
 LONE_LISP_PRIMITIVE(bytes_count);
 LONE_LISP_PRIMITIVE(bytes_is_empty);
+LONE_LISP_PRIMITIVE(bytes_is_foreign);
 
 #endif /* LONE_LISP_MODULES_INTRINSIC_BYTES_HEADER */

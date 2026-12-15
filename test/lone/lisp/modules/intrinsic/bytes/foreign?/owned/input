@@ -1,0 +1,8 @@
+(import (lone freeze print set) (bytes foreign? new))
+
+(print (foreign? b""))
+(print (foreign? b"inline"))
+(print (foreign? b"longer than six bytes"))
+(set b (new 0))
+(print (foreign? b))
+(print (foreign? (freeze b)))

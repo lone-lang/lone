@@ -81,6 +81,20 @@ there's a NUL after those 16 bytes. On the other
 hand, a copy made with `(slice b 0)` does have
 the null byte.
 
+The `foreign?` primitive can be used to determine
+whether a bytes value points to foreign memory.
+
+```lisp
+(import (lone print quote set)
+        (bytes foreign? slice)
+        (linux auxiliary-vector)
+        (table get))
+
+(set b (get auxiliary-vector 'random))
+(print (foreign? b))                      ; true
+(print (foreign? (slice b 0)))            ; false
+```
+
 ## Allocation
 
 `new` adds one to the requested capacity.

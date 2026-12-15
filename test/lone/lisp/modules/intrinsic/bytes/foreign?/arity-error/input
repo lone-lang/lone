@@ -1,0 +1,8 @@
+(import (lone intercept lambda print quote) (bytes foreign?))
+
+(print
+  (intercept
+    (('arity-error (lambda (args resume)
+                     (print args)
+                     (resume '(b"x")))))
+    (foreign? b"a" b"b")))
