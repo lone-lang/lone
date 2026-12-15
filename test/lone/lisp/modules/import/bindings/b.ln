@@ -1,0 +1,7 @@
+(import (lone set print))
+(set implicit 1)
+(set explicit 2)
+
+(import (a implicit explicit))
+(print implicit)
+(print explicit)

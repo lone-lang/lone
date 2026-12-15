@@ -340,7 +340,8 @@ static void lone_lisp_import_symbol(struct lone_lisp *lone,
 		struct lone_lisp_import_specification *spec,
 		struct lone_lisp_value exports, struct lone_lisp_value symbol)
 {
-	struct lone_lisp_value value;
+	struct lone_lisp_value environment;
+	struct lone_lisp_optional_value binding;
 
 	if (!lone_lisp_is_symbol(lone, symbol)) { /* name not a symbol: (import (module 10)) */ linux_exit(-1); }
 
@@ -348,13 +349,15 @@ static void lone_lisp_import_symbol(struct lone_lisp *lone,
 		/* attempt to import private symbol */ linux_exit(-1);
 	}
 
-	value = lone_lisp_table_get(lone, lone_lisp_heap_value_of(lone, spec->module)->as.module.environment, symbol);
+	environment = lone_lisp_heap_value_of(lone, spec->module)->as.module.environment;
+	binding = lone_lisp_table_get_own(lone, environment, symbol);
+	if (!binding.present) { /* exported but unbound */ linux_exit(-1); }
 
 	if (spec->prefixed) {
 		symbol = lone_prefix_module_name(lone, spec->module, symbol);
 	}
 
-	lone_lisp_table_set(lone, spec->environment, symbol, value);
+	lone_lisp_table_set(lone, spec->environment, symbol, binding.value);
 }
 
 static void lone_lisp_import_specification(struct lone_lisp *lone, struct lone_lisp_import_specification *spec)

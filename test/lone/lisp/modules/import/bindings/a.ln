@@ -1,0 +1,7 @@
+(import (lone set))
+(export implicit explicit later)
+
+(set implicit)
+(set explicit ())
+(import (b))
+(set later 42)
