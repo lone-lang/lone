@@ -1,0 +1,6 @@
+(import (lone print) (bytes empty? new))
+
+(print (empty? b""))
+(print (empty? b"\0"))
+(print (empty? (new 0)))
+(print (empty? (new 1)))

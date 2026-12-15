@@ -29,17 +29,19 @@ at offset zero.
 
 ```lisp
 (import (lone print quote set)
-        (bytes new count reserve append append-scalar zero?))
+        (bytes new count empty? append append-scalar zero?))
 
 (set b (new 0 2048))
 (print b)                   ; b""
 (print (count b))           ; 0
+(print (empty? b))          ; true
 (print (zero? b))           ; true
 
 (append b "A")
 (append-scalar b 'u8 66)
 (print b)                   ; b"AB"
 (print (count b))           ; 2
+(print (empty? b))          ; false
 ```
 
 It is also possible to use the `reserve` function.
@@ -48,7 +50,9 @@ count of at least 2048 logical bytes in total.
 Contents and count are not changed.
 
 `zero?` tests whether every byte is zero.
-A bytes value is empty if its _count_ is zero.
+`empty?` tests whether the byte _count_ is zero.
+For example, `b"\0"` contains one zero byte.
+`zero?` returns true and `empty?` returns false.
 
 ## Valid offsets
 

@@ -1,0 +1,7 @@
+(import (lone print set) (bytes new empty? zero? append))
+
+(set b (new 0 4096))
+(print (empty? b))
+(append b b"\0")
+(print (empty? b))
+(print (zero? b))

@@ -59,6 +59,9 @@ void lone_lisp_modules_intrinsic_bytes_initialize(struct lone_lisp *lone)
 
 	lone_lisp_module_export_primitive(lone, module, "count",
 			"bytes_count", lone_lisp_primitive_bytes_count, module, flags);
+
+	lone_lisp_module_export_primitive(lone, module, "empty?",
+			"bytes_is_empty", lone_lisp_primitive_bytes_is_empty, module, flags);
 }
 
 LONE_LISP_PRIMITIVE(bytes_new)
@@ -1854,6 +1857,10 @@ capacity_error:
    │    Return the number of bytes in the value, including null bytes.              │
    │    The implicit trailing NUL and unused capacity are not counted.              │
    │                                                                                │
+   │    (empty? bytes) → boolean                                                    │
+   │                                                                                │
+   │    True if the count is zero, false otherwise.                                 │
+   │                                                                                │
    │    Resumable signals                                                           │
    │        ◦ arity-error    if given too few or too many arguments                 │
    │        ◦ type-error     if the argument list is improper or                    │
@@ -1938,7 +1945,17 @@ static struct lone_lisp_value count_bytes(struct lone_lisp *lone, struct lone_li
 	return lone_lisp_integer_create((lone_lisp_integer) count);
 }
 
+static struct lone_lisp_value is_empty(struct lone_lisp *lone, struct lone_lisp_value bytes)
+{
+	return lone_lisp_boolean_for(lone_lisp_bytes_of(lone, &bytes).count == 0);
+}
+
 LONE_LISP_PRIMITIVE(bytes_count)
 {
 	return unary_bytes_operation(lone, machine, step, count_bytes);
+}
+
+LONE_LISP_PRIMITIVE(bytes_is_empty)
+{
+	return unary_bytes_operation(lone, machine, step, is_empty);
 }
