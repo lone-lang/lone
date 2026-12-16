@@ -8,6 +8,8 @@
 
 #include <lone/lisp/types.h>
 
-struct lone_lisp_value lone_lisp_segment_read_descriptor(struct lone_lisp *lone, lone_elf_native_segment *segment);
+/* true if the reader is positioned at an embedded program */
+bool lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
+		lone_elf_native_segment *segment, struct lone_lisp_reader *reader);
 
 #endif /* LONE_LISP_SEGMENT_HEADER */

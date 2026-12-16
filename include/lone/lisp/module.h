@@ -15,6 +15,8 @@
 struct lone_lisp_value lone_lisp_module_null(struct lone_lisp *lone);
 struct lone_lisp_value lone_lisp_module_for_name(struct lone_lisp *lone, struct lone_lisp_value name);
 struct lone_lisp_value lone_lisp_module_load(struct lone_lisp *lone, struct lone_lisp_value name);
+void lone_lisp_module_load_from_reader(struct lone_lisp *lone,
+		struct lone_lisp_value module, struct lone_lisp_reader *reader);
 void lone_lisp_module_load_from_bytes(struct lone_lisp *lone, struct lone_lisp_value module, struct lone_bytes bytes);
 void lone_lisp_module_load_null_from_file_descriptor(struct lone_lisp *lone, int file_descriptor);
 void lone_lisp_module_load_null_from_standard_input(struct lone_lisp *lone);

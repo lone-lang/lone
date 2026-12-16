@@ -15,9 +15,9 @@
 #include <lone/lisp/definitions.h>
 #include <lone/lisp/types.h>
 
+#include <lone/lisp/segment.h>
 #include <lone/lisp/module.h>
 #include <lone/lisp/modules/intrinsic.h>
-#include <lone/lisp/modules/embedded.h>
 
 /* ╭───────────────────────┨ LONE LISP ENTRY POINT ┠────────────────────────╮
    │                                                                        │
@@ -39,6 +39,8 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 	void *stack = __builtin_frame_address(0);
 	struct lone_system system;
 	struct lone_lisp lone;
+	struct lone_lisp_reader reader;
+	bool program_follows;
 
 	lone_system_initialize(&system, auxv);
 	lone_lisp_initialize(&lone, &system, stack);
@@ -47,9 +49,22 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 
 	lone_lisp_module_path_push_c_string(&lone, ".");
 
-	lone_lisp_modules_embedded_load(&lone, lone_auxiliary_vector_embedded_segment(auxv));
+	program_follows =
+		lone_lisp_configure_from_embedded_segment(
+			&lone,
+			lone_auxiliary_vector_embedded_segment(auxv),
+			&reader
+		);
 
-	lone_lisp_module_load_null_from_standard_input(&lone);
+	if (program_follows) {
+		lone_lisp_module_load_from_reader(
+			&lone,
+			lone_lisp_module_null(&lone),
+			&reader
+		);
+	} else {
+		lone_lisp_module_load_null_from_standard_input(&lone);
+	}
 
 	return 0;
 }

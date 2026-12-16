@@ -1,4 +1,7 @@
-{ program (1 . 53) }
-(import (linux system-call))
+{
+  modules { (answer) "(import (lone set)) (set value 42) (export value)" }
+  program follows
+}
 
-(system-call "exit" 42)
+(import (linux system-call) (answer value))
+(system-call "exit" value)

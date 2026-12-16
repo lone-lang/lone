@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+printf '42\n' > input
+for program in '' $'\n(import (lone print))\n'; do
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ program follows }%s' "${program}" > segment
+  lone-embed lone.patched segment
+
+  ./lone.patched 0<&- 1>&- 2>&-
+  {
+    ./lone.patched
+    cat > remaining
+  } < input
+  cmp input remaining
+done
+
+# Without the marker, ignore everything after the configuration table.
+cp -f "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{}
+(import (linux system-call))
+(system-call "exit" 1)
+LISP
+lone-embed lone.patched segment
+./lone.patched <<<'(import (lone print)) (print 42)' > actual
+diff -u <(echo 42) actual

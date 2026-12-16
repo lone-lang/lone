@@ -192,7 +192,7 @@ static int lone_lisp_module_search(struct lone_lisp *lone, struct lone_lisp_valu
 	linux_exit(-1); /* module not found */
 }
 
-static void lone_lisp_module_load_from_reader(struct lone_lisp *lone,
+void lone_lisp_module_load_from_reader(struct lone_lisp *lone,
 		struct lone_lisp_value module, struct lone_lisp_reader *reader)
 {
 	struct lone_lisp_machine machine;

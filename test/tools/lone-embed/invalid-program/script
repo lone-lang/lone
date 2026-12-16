@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+for program in '()' '42' '(0 . 1)' 'b"follows"' '"follows"' '""' 'other' '(follows)'; do
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ program %s }\n' "${program}" > segment
+  lone-embed lone.patched segment
+
+  status=0
+  ./lone.patched < /dev/null || status=$?
+  if (( status != 255 )); then
+    >&2 printf 'program %s exited %d, expected 255\n' "${program}" "${status}"
+    exit 1
+  fi
+done
