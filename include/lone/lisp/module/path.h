@@ -10,7 +10,7 @@
  * Meant to be called once at startup.
  */
 void lone_lisp_module_path_initialize(struct lone_lisp *lone,
-		struct lone_lisp_value paths);
+		struct lone_lisp_value paths, struct lone_lisp_value environment);
 
 /* Open one module search path directory.
  * Returns a directory file descriptor

@@ -97,9 +97,10 @@ int lone_lisp_module_path_open(struct lone_lisp *lone,
 	return open_directory(lone, components);
 }
 
-static void append_entry(struct lone_lisp *lone, struct lone_lisp_value entry)
+static void append_entry(struct lone_lisp *lone,
+		struct lone_lisp_value entry, struct lone_lisp_value environment)
 {
-	int fd = lone_lisp_module_path_open(lone, entry, lone_lisp_nil());
+	int fd = lone_lisp_module_path_open(lone, entry, environment);
 
 	if (fd == -ENOENT) { return; }
 	if (fd < 0) { /* failed to open module directory */ linux_exit(-1); }
@@ -107,17 +108,18 @@ static void append_entry(struct lone_lisp *lone, struct lone_lisp_value entry)
 	lone_lisp_module_path_append(lone, fd);
 }
 
-void lone_lisp_module_path_initialize(struct lone_lisp *lone, struct lone_lisp_value paths)
+void lone_lisp_module_path_initialize(struct lone_lisp *lone,
+		struct lone_lisp_value paths, struct lone_lisp_value environment)
 {
 	struct lone_lisp_value entry;
 	size_t i;
 
 	if (lone_lisp_is_nil(paths)) {
-		append_entry(lone, lone_lisp_text_from_c_string(lone, "."));
+		append_entry(lone, lone_lisp_text_from_c_string(lone, "."), environment);
 		return;
 	}
 
 	LONE_LISP_VECTOR_FOR_EACH(lone, entry, paths, i) {
-		append_entry(lone, entry);
+		append_entry(lone, entry, environment);
 	}
 }
