@@ -189,6 +189,8 @@ static void lone_lisp_mark_native_stack_roots_in_range(struct lone_lisp *lone, v
 	}
 }
 
+/* inlining can end up excluding the caller's stack frame and saved registers */
+__attribute__((noinline))
 static void lone_lisp_mark_native_stack_roots(struct lone_lisp *lone)
 {
 	lone_lisp_mark_native_stack_roots_in_range(

@@ -1,0 +1,9 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+cp "${LONE_BUILD}/lone" lone.patched
+lone-embed lone.patched "${LONE_TEST_CASE}/segment"
+./lone.patched <<<'(import (lone print) (answer value)) (print value)' > actual
+diff -u <(echo 42) actual
