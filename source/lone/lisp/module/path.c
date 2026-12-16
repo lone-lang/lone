@@ -13,27 +13,19 @@ static void add_module_directory(struct lone_lisp *lone, char *path)
 {
 	long fd;
 
-retry:
-	fd = linux_openat(
-		AT_FDCWD,
-		(unsigned char *) path,
-		O_PATH | O_DIRECTORY | O_CLOEXEC
-	);
+	do {
+		fd = linux_openat(
+			AT_FDCWD,
+			(unsigned char *) path,
+			O_PATH | O_DIRECTORY | O_CLOEXEC
+		);
 
-	if (fd >= 0) {
-		lone_lisp_module_path_append(lone, fd);
-		return;
-	} else {
-		switch (fd) {
-		case -ENOENT:  return;
-		case -EINTR:   goto retry;
-		case -ENOTDIR: break;
-		default:       break;
-		}
-	}
+	} while (fd == -EINTR);
 
-	/* failed to open module directory */
-	linux_exit(-1);
+	if (fd == -ENOENT) { return; }
+	if (fd < 0) { /* failed to open module directory */ linux_exit(-1); }
+
+	lone_lisp_module_path_append(lone, fd);
 }
 
 void lone_lisp_module_path_initialize(struct lone_lisp *lone, struct lone_lisp_value paths)
