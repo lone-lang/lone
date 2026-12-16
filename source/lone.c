@@ -49,7 +49,7 @@ retry:
 	);
 
 	if (fd >= 0) {
-		lone_lisp_module_path_push(lone, fd);
+		lone_lisp_module_path_append(lone, fd);
 		return;
 	} else {
 		switch (fd) {
