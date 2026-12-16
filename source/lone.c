@@ -45,10 +45,10 @@ static bool would_reuse_descriptor(int fd)
 long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv)
 {
 	struct lone_lisp_linux_process_parameters parameters;
-	struct lone_lisp_reader reader;
+	lone_elf_native_segment *native_segment;
+	struct lone_lisp_segment segment;
 	struct lone_system system;
 	struct lone_lisp lone;
-	bool program_follows;
 	void *stack;
 
 	stack = __builtin_frame_address(0);
@@ -67,24 +67,20 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 
 	lone_lisp_modules_intrinsic_initialize(&lone, &parameters);
 
-	program_follows =
-		lone_lisp_configure_from_embedded_segment(
-			&lone,
-			lone_auxiliary_vector_embedded_segment(auxv),
-			&reader
-		);
+	native_segment = lone_auxiliary_vector_embedded_segment(auxv);
+	lone_lisp_configure_from_embedded_segment(&lone, &segment, native_segment);
 
-	if (!program_follows && would_reuse_descriptor(0)) {
+	if (!segment.program.follows && would_reuse_descriptor(0)) {
 		return 0;
 	}
 
 	lone_lisp_module_path_initialize(&lone);
 
-	if (program_follows) {
+	if (segment.program.follows) {
 		lone_lisp_module_load_from_reader(
 			&lone,
 			lone_lisp_module_null(&lone),
-			&reader
+			&segment.program.reader
 		);
 	} else {
 		lone_lisp_module_load_null_from_standard_input(&lone);
