@@ -16,12 +16,16 @@ invalid_paths=(
   '[b".\0foo"]'
   '[("." b"")]'
   '[(b".\0foo")]'
+  '[(LONE_ROOT 1)]'
+  '[("." LONE_ROOT "")]'
+  '[("." LONE_ROOT b"\0")]'
   '[("." . "x")]'
   '[("." 1)]'
   '["segment"]'
   '[("segment" "child")]'
 )
 
+unset LONE_ROOT
 for path in "${invalid_paths[@]}"; do
   cp -f "${LONE_BUILD}/lone" lone.patched
   printf '{ path %s program follows }\n' "${path}" > segment
