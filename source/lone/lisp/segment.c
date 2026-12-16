@@ -31,11 +31,17 @@ static struct lone_lisp_value read_descriptor(struct lone_lisp *lone,
 static struct lone_lisp_value read_field(struct lone_lisp *lone, struct lone_lisp_value descriptor,
 		char *name, lone_lisp_predicate_function is_valid)
 {
-	struct lone_lisp_value symbol = lone_lisp_intern_c_string(lone, name);
-	struct lone_lisp_optional_value field = lone_lisp_table_get_own(lone, descriptor, symbol);
+	struct lone_lisp_value symbol;
+	struct lone_lisp_optional_value field;
+
+	if (lone_lisp_is_nil(descriptor)) { return lone_lisp_nil(); }
+
+	symbol = lone_lisp_intern_c_string(lone, name);
+	field = lone_lisp_table_get_own(lone, descriptor, symbol);
 
 	if (!field.present) { return lone_lisp_nil(); }
 	if (!is_valid(lone, field.value)) { /* invalid descriptor field */ linux_exit(-1); }
+
 	return field.value;
 }
 
@@ -50,7 +56,6 @@ bool lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
 	struct lone_lisp_value descriptor, modules, program;
 
 	descriptor = read_descriptor(lone, segment, reader);
-	if (lone_lisp_is_nil(descriptor)) { return false; }
 
 	modules = read_field(lone, descriptor, "modules", lone_lisp_is_table);
 	program = read_field(lone, descriptor, "program", is_program_marker);
