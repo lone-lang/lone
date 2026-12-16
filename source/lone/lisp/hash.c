@@ -71,16 +71,25 @@ static lone_hash lone_lisp_hash_as_tagged_type(struct lone_lisp *lone,
 
 lone_hash lone_lisp_hash_as_symbol(struct lone_lisp *lone, struct lone_bytes name)
 {
+	if (name.count <= LONE_LISP_INLINE_MAX_LENGTH) {
+		return lone_lisp_inline_symbol_create(name.pointer, name.count).tagged;
+	}
 	return lone_lisp_hash_as_tagged_type(lone, name, LONE_LISP_TAG_SYMBOL);
 }
 
 lone_hash lone_lisp_hash_as_text(struct lone_lisp *lone, struct lone_bytes text)
 {
+	if (text.count <= LONE_LISP_INLINE_MAX_LENGTH) {
+		return lone_lisp_inline_text_create(text.pointer, text.count).tagged;
+	}
 	return lone_lisp_hash_as_tagged_type(lone, text, LONE_LISP_TAG_TEXT);
 }
 
 lone_hash lone_lisp_hash_as_bytes(struct lone_lisp *lone, struct lone_bytes bytes)
 {
+	if (bytes.count <= LONE_LISP_INLINE_MAX_LENGTH) {
+		return lone_lisp_inline_bytes_create(bytes.pointer, bytes.count).tagged;
+	}
 	return lone_lisp_hash_as_tagged_type(lone, bytes, LONE_LISP_TAG_BYTES);
 }
 
@@ -105,10 +114,6 @@ static lone_hash lone_lisp_hash_compute(struct lone_lisp *lone,
 			/* mutable bytes cannot be hashed safely */ linux_exit(-1);
 		}
 		bytes = lone_lisp_bytes_of(lone, &value);
-		if (bytes.count <= LONE_LISP_INLINE_MAX_LENGTH) {
-			/* synthesize inline bytes value, hash by identity */
-			return lone_lisp_inline_bytes_create(bytes.pointer, bytes.count).tagged;
-		}
 		return lone_lisp_hash_as_bytes(lone, bytes);
 	case LONE_LISP_TAG_LIST:
 		tag        = LONE_LISP_TAG_LIST;
