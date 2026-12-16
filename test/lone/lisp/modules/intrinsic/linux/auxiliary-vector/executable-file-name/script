@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+# AT_EXECFN comes from the path passed to execve, independently of argv[0].
+executable=$'./lone-\xff'
+ln -s "$LONE_BUILD/lone" "$executable"
+env -i --argv0=lone -- "$executable" < "$LONE_TEST_CASE/input" > actual
+diff -u "$LONE_TEST_CASE/output" actual

@@ -1,5 +1,5 @@
 (import (lone print) (linux environment))
 
-(print (environment "A"))
-(print (environment "B"))
-(print (environment "C"))
+(print (environment b"A"))
+(print (environment b"B"))
+(print (environment b"C"))

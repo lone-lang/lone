@@ -5,6 +5,7 @@
 
 #include <lone/lisp/definitions.h>
 #include <lone/lisp/types.h>
+#include <lone/lisp/linux.h>
 
 /* ╭────────────────────────┨ LONE / MODULE / LINUX ┠───────────────────────╮
    │                                                                        │
@@ -13,7 +14,7 @@
    ╰────────────────────────────────────────────────────────────────────────╯ */
 
 void lone_lisp_modules_intrinsic_linux_initialize(struct lone_lisp *lone,
-		int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv);
+		const struct lone_lisp_linux_process_parameters *parameters);
 
 LONE_LISP_PRIMITIVE(linux_system_call);
 

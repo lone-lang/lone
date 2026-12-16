@@ -12,10 +12,9 @@
 #include <lone/lisp/modules/intrinsic/table.h>
 
 void lone_lisp_modules_intrinsic_initialize(struct lone_lisp *lone,
-		int argc, char **argv, char **envp,
-		struct lone_auxiliary_vector *auxv)
+		const struct lone_lisp_linux_process_parameters *parameters)
 {
-	lone_lisp_modules_intrinsic_linux_initialize(lone, argc, argv, envp, auxv);
+	lone_lisp_modules_intrinsic_linux_initialize(lone, parameters);
 	lone_lisp_modules_intrinsic_lone_initialize(lone);
 	lone_lisp_modules_intrinsic_math_initialize(lone);
 	lone_lisp_modules_intrinsic_bytes_initialize(lone);

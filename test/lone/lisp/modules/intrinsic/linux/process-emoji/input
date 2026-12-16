@@ -1,0 +1,4 @@
+(import (lone print) (linux arguments environment))
+
+(print (arguments 1))
+(print (environment b"🔑"))

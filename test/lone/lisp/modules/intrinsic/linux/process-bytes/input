@@ -1,0 +1,4 @@
+(import (lone print) (linux arguments environment))
+
+(print arguments)
+(print (environment b"LONG_KEY_\xfd"))

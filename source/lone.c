@@ -16,6 +16,7 @@
 #include <lone/lisp/definitions.h>
 #include <lone/lisp/types.h>
 
+#include <lone/lisp/linux.h>
 #include <lone/lisp/segment.h>
 #include <lone/lisp/module.h>
 #include <lone/lisp/modules/intrinsic.h>
@@ -69,16 +70,28 @@ static bool would_reuse_descriptor(int fd)
 
 long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv)
 {
-	void *stack = __builtin_frame_address(0);
+	struct lone_lisp_linux_process_parameters parameters;
+	struct lone_lisp_reader reader;
 	struct lone_system system;
 	struct lone_lisp lone;
-	struct lone_lisp_reader reader;
 	bool program_follows;
+	void *stack;
+
+	stack = __builtin_frame_address(0);
 
 	lone_system_initialize(&system, auxv);
 	lone_lisp_initialize(&lone, &system, stack);
 
-	lone_lisp_modules_intrinsic_initialize(&lone, argc, argv, envp, auxv);
+	lone_lisp_linux_process_parameters_initialize(
+		&lone,
+		&parameters,
+		argc,
+		argv,
+		envp,
+		auxv
+	);
+
+	lone_lisp_modules_intrinsic_initialize(&lone, &parameters);
 
 	program_follows =
 		lone_lisp_configure_from_embedded_segment(

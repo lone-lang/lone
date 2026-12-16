@@ -1,0 +1,3 @@
+(import (lone print quote) (linux auxiliary-vector))
+
+(print (auxiliary-vector 'executable-file-name))
