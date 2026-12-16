@@ -38,6 +38,10 @@ __attribute__((tainted_args))
 linux_close(int fd);
 
 long
+__attribute__((tainted_args))
+linux_fcntl(int fd, int command, long argument);
+
+long
 __attribute__((fd_arg_read(1), tainted_args))
 linux_fstat(int fd, struct stat *buffer);
 
