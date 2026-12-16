@@ -64,7 +64,7 @@ void lone_lisp_modules_embedded_load(struct lone_lisp *lone, lone_elf_native_seg
 	symbol = lone_lisp_intern_c_string(lone, "modules");
 	lone->modules.embedded = lone_lisp_table_get(lone, descriptor, symbol);
 
-	symbol = lone_lisp_intern_c_string(lone, "run");
+	symbol = lone_lisp_intern_c_string(lone, "program");
 	locations = lone_lisp_table_get(lone, descriptor, symbol);
 
 	if (lone_lisp_is_nil(locations)) { /* no code to evaluate */ return; }
