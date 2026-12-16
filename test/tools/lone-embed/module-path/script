@@ -1,0 +1,27 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+write_module() {
+  mkdir -p "${1}/sample"
+  printf '(import (lone set)) (set origin %d) (export origin)\n' "${2}" > "${1}/sample/sample.ln"
+}
+
+write_module . 1
+write_module user/lib/modules 2
+write_module system 3
+
+# An explicit path replaces ".". The first directory with the module wins.
+program='(import (lone print) (sample origin)) (print origin)'
+
+check_entry() {
+  local entry=${1} expected=${2}
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ path ["missing" %s "system"] }\n' "${entry}" > segment
+  lone-embed lone.patched segment
+  ./lone.patched <<< "${program}" > actual
+  diff -u <(echo "${expected}") actual
+}
+
+check_entry '"user/lib/modules"' 2

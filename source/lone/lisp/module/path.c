@@ -68,12 +68,15 @@ static void append_entry(struct lone_lisp *lone, struct lone_lisp_value entry)
 
 void lone_lisp_module_path_initialize(struct lone_lisp *lone, struct lone_lisp_value paths)
 {
+	struct lone_lisp_value entry;
+	size_t i;
+
 	if (lone_lisp_is_nil(paths)) {
 		append_entry(lone, lone_lisp_text_from_c_string(lone, "."));
 		return;
 	}
 
-	if (lone_lisp_vector_count(lone, paths)) {
-		/* not implemented yet */ linux_exit(-1);
+	LONE_LISP_VECTOR_FOR_EACH(lone, entry, paths, i) {
+		append_entry(lone, entry);
 	}
 }
