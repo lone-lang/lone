@@ -9,13 +9,18 @@
 static LONE_TEST_FUNCTION(test_open_and_append)
 {
 	struct lone_lisp *lone = test->context;
-	struct lone_lisp_value dot, directory;
+	struct lone_lisp_value environment, key, variable, entry, dot, directory;
 	struct stat status;
 	int fd;
 
+	environment = lone_lisp_table_create(lone, 4, lone_lisp_nil());
+	key = lone_lisp_bytes_copy(lone, (unsigned char *) "ROOT", 4);
+	variable = lone_lisp_intern_c_string(lone, "ROOT");
 	dot = lone_lisp_bytes_copy(lone, (unsigned char *) ".", 1);
+	entry = lone_lisp_list_build(lone, 2, &variable, &dot);
+	lone_lisp_table_set(lone, environment, key, dot);
 
-	fd = lone_lisp_module_path_open(lone, dot);
+	fd = lone_lisp_module_path_open(lone, entry, environment);
 	lone_test_assert_true(suite, test, fd >= 0);
 	if (fd < 0) { return; }
 	lone_test_assert_true(suite, test, linux_fstat(fd, &status) == 0 && S_ISDIR(status.st_mode));
