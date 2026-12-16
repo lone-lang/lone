@@ -9,7 +9,7 @@ void lone_lisp_module_path_append(struct lone_lisp *lone, int directory)
 	lone_lisp_vector_push(lone, lone->modules.path, lone_lisp_integer_create(directory));
 }
 
-static void add_module_directory(struct lone_lisp *lone, char *path)
+static int open_directory(char *path)
 {
 	long fd;
 
@@ -22,6 +22,13 @@ static void add_module_directory(struct lone_lisp *lone, char *path)
 
 	} while (fd == -EINTR);
 
+	return (int) fd;
+}
+
+static void append_entry(struct lone_lisp *lone, char *path)
+{
+	int fd = open_directory(path);
+
 	if (fd == -ENOENT) { return; }
 	if (fd < 0) { /* failed to open module directory */ linux_exit(-1); }
 
@@ -31,7 +38,7 @@ static void add_module_directory(struct lone_lisp *lone, char *path)
 void lone_lisp_module_path_initialize(struct lone_lisp *lone, struct lone_lisp_value paths)
 {
 	if (lone_lisp_is_nil(paths)) {
-		add_module_directory(lone, ".");
+		append_entry(lone, ".");
 		return;
 	}
 
