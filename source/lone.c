@@ -10,6 +10,7 @@
 
 #include <lone/system.h>
 #include <lone/auxiliary_vector.h>
+#include <lone/linux.h>
 
 #include <lone/lisp.h>
 #include <lone/lisp/definitions.h>
@@ -34,6 +35,33 @@
 
 #include <lone/architecture/linux/entry.c>
 
+static void add_module_directory(struct lone_lisp *lone, char *path)
+{
+	long fd;
+
+retry:
+	fd = linux_openat(
+		AT_FDCWD,
+		(unsigned char *) path,
+		O_PATH | O_DIRECTORY | O_CLOEXEC
+	);
+
+	if (fd >= 0) {
+		lone_lisp_module_path_push(lone, fd);
+		return;
+	} else {
+		switch (fd) {
+		case -ENOENT:  return;
+		case -EINTR:   goto retry;
+		case -ENOTDIR: break;
+		default:       break;
+		}
+	}
+
+	/* failed to open module directory */
+	linux_exit(-1);
+}
+
 long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv)
 {
 	void *stack = __builtin_frame_address(0);
@@ -47,14 +75,14 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 
 	lone_lisp_modules_intrinsic_initialize(&lone, argc, argv, envp, auxv);
 
-	lone_lisp_module_path_push_c_string(&lone, ".");
-
 	program_follows =
 		lone_lisp_configure_from_embedded_segment(
 			&lone,
 			lone_auxiliary_vector_embedded_segment(auxv),
 			&reader
 		);
+
+	add_module_directory(&lone, ".");
 
 	if (program_follows) {
 		lone_lisp_module_load_from_reader(

@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+mkdir -p project/sample other/sample
+printf '%s\n' '(import (lone set)) (set origin 1) (export origin)' > project/sample/sample.ln
+printf '%s\n' '(import (lone set)) (set origin 2) (export origin)' > other/sample/sample.ln
+
+# Change directories before the first filesystem import.
+cd project
+lone > actual <<'LISP'
+(import (linux system-call) (lone print))
+(print (system-call "chdir" "../other"))
+(import (sample origin))
+(print origin)
+LISP
+diff -u <(printf '0\n1\n') actual
+
+# With no standard input, the search directory gets descriptor 0.
+cp "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{ program follows }
+(import (lone print) (sample origin))
+(print origin)
+LISP
+lone-embed lone.patched segment
+./lone.patched 0<&- > actual
+diff -u <(echo 1) actual

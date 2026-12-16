@@ -140,13 +140,13 @@ struct lone_lisp_value lone_lisp_module_for_name(struct lone_lisp *lone, struct 
 
 static int lone_lisp_module_search(struct lone_lisp *lone, struct lone_lisp_value symbols)
 {
-	struct lone_lisp_value arguments, package, search_path;
+	struct lone_lisp_value arguments, package, directory;
 	struct lone_lisp_value slash, ln;
 	struct lone_bytes path;
 	struct stat status;
+	int fd, dirfd;
 	long result;
 	size_t i;
-	int fd;
 
 	symbols = lone_lisp_module_name_to_key(lone, symbols);
 	package = lone_lisp_list_first(lone, symbols);
@@ -154,17 +154,14 @@ static int lone_lisp_module_search(struct lone_lisp *lone, struct lone_lisp_valu
 	slash = lone_lisp_intern_c_string(lone, "/");
 	ln = lone_lisp_intern_c_string(lone, ".ln");
 
-	LONE_LISP_VECTOR_FOR_EACH(lone, search_path, lone->modules.path, i) {
-		arguments = lone_lisp_list_build(lone, 3, &search_path, &package, &symbols);
-		arguments = lone_lisp_list_flatten(lone, arguments);
-		arguments = lone_lisp_text_transfer_bytes(lone, lone_lisp_join(lone, slash, arguments, lone_lisp_has_bytes), true);
-		arguments = lone_lisp_list_build(lone, 2, &arguments, &ln);
-		path = lone_lisp_concatenate(lone, arguments, lone_lisp_has_bytes);
+	arguments = lone_lisp_list_create(lone, package, symbols);
+	arguments = lone_lisp_text_transfer_bytes(lone, lone_lisp_join(lone, slash, arguments, lone_lisp_has_bytes), true);
+	arguments = lone_lisp_list_build(lone, 2, &arguments, &ln);
+	path = lone_lisp_concatenate(lone, arguments, lone_lisp_has_bytes);
 
-		result = linux_openat(AT_FDCWD, path.pointer, O_RDONLY | O_CLOEXEC);
-
-		lone_memory_deallocate(lone->system, path.pointer, path.count + 1, 1, 1);
-
+	LONE_LISP_VECTOR_FOR_EACH(lone, directory, lone->modules.path, i) {
+		dirfd = lone_lisp_integer_of(directory);
+		result = linux_openat(dirfd, path.pointer, O_RDONLY | O_CLOEXEC);
 		if (result < 0) {
 			switch (result) {
 			case -ENOMEM: case -EFAULT:
@@ -186,6 +183,7 @@ static int lone_lisp_module_search(struct lone_lisp *lone, struct lone_lisp_valu
 			continue;
 		}
 
+		lone_memory_deallocate(lone->system, path.pointer, path.count + 1, 1, 1);
 		return fd;
 	}
 
@@ -457,30 +455,7 @@ LONE_LISP_PRIMITIVE(module_import)
 	return 0;
 }
 
-void lone_lisp_module_path_push(struct lone_lisp *lone, struct lone_lisp_value directory)
+void lone_lisp_module_path_push(struct lone_lisp *lone, int directory)
 {
-	lone_lisp_vector_push(lone, lone->modules.path, directory);
-}
-
-void lone_lisp_module_path_push_c_string(struct lone_lisp *lone, char *directory)
-{
-	lone_lisp_module_path_push(lone, lone_lisp_text_from_c_string(lone, directory));
-}
-
-void lone_lisp_module_path_push_va_list(struct lone_lisp *lone, size_t count, va_list directories)
-{
-	size_t i;
-
-	for (i = 0; i < count; ++i) {
-		lone_lisp_module_path_push_c_string(lone, va_arg(directories, char *));
-	}
-}
-
-void lone_lisp_module_path_push_all(struct lone_lisp *lone, size_t count, ...)
-{
-	va_list directories;
-
-	va_start(directories, count);
-	lone_lisp_module_path_push_va_list(lone, count, directories);
-	va_end(directories);
+	lone_lisp_vector_push(lone, lone->modules.path, lone_lisp_integer_create(directory));
 }

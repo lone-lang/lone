@@ -20,10 +20,7 @@ void lone_lisp_module_load_from_reader(struct lone_lisp *lone,
 void lone_lisp_module_load_from_bytes(struct lone_lisp *lone, struct lone_lisp_value module, struct lone_bytes bytes);
 void lone_lisp_module_load_null_from_file_descriptor(struct lone_lisp *lone, int file_descriptor);
 void lone_lisp_module_load_null_from_standard_input(struct lone_lisp *lone);
-void lone_lisp_module_path_push(struct lone_lisp *lone, struct lone_lisp_value directory);
-void lone_lisp_module_path_push_c_string(struct lone_lisp *lone, char *directory);
-void lone_lisp_module_path_push_va_list(struct lone_lisp *lone, size_t count, va_list directories);
-void lone_lisp_module_path_push_all(struct lone_lisp *lone, size_t count, ...);
+void lone_lisp_module_path_push(struct lone_lisp *lone, int directory);
 
 void lone_lisp_module_export(
 	struct lone_lisp *lone,
