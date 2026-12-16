@@ -14,12 +14,12 @@ static struct lone_lisp_value read_descriptor(struct lone_lisp *lone,
 	struct lone_lisp_value descriptor;
 
 	bytes = lone_segment_bytes(segment);
+	lone_lisp_reader_for_bytes(lone, reader, bytes);
 
 	if (bytes.count == 0) {
 		/* empty lone segment */ return lone_lisp_nil();
 	}
 
-	lone_lisp_reader_for_bytes(lone, reader, bytes);
 	descriptor = lone_lisp_read(lone, reader);
 	if (reader->status.error || !lone_lisp_is_table(lone, descriptor)) {
 		/* corrupt or invalid segment */ linux_exit(-1);
