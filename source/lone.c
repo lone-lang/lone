@@ -37,33 +37,6 @@
 
 #include <lone/architecture/linux/entry.c>
 
-static void add_module_directory(struct lone_lisp *lone, char *path)
-{
-	long fd;
-
-retry:
-	fd = linux_openat(
-		AT_FDCWD,
-		(unsigned char *) path,
-		O_PATH | O_DIRECTORY | O_CLOEXEC
-	);
-
-	if (fd >= 0) {
-		lone_lisp_module_path_append(lone, fd);
-		return;
-	} else {
-		switch (fd) {
-		case -ENOENT:  return;
-		case -EINTR:   goto retry;
-		case -ENOTDIR: break;
-		default:       break;
-		}
-	}
-
-	/* failed to open module directory */
-	linux_exit(-1);
-}
-
 static bool would_reuse_descriptor(int fd)
 {
 	return linux_fcntl(fd, F_GETFD, 0) == -EBADF;
@@ -105,7 +78,7 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 		return 0;
 	}
 
-	add_module_directory(&lone, ".");
+	lone_lisp_module_path_initialize(&lone);
 
 	if (program_follows) {
 		lone_lisp_module_load_from_reader(
