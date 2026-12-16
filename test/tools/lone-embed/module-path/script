@@ -14,6 +14,8 @@ write_module system 3
 write_module '~' 4
 write_module $'user-\xff/lib/modules' 5
 write_module HOME/lib/modules 6
+write_module HOME/modules 7
+write_module HOME/lib 8
 
 # An explicit path replaces ".". The first directory with the module wins.
 program='(import (lone print) (sample origin)) (print origin)'
@@ -50,8 +52,18 @@ HOME="${PWD}/"$'user-\xff' ./lone.patched <<< "${program}" > actual
 diff -u <(echo 5) actual
 LONE_ROOT="${PWD}/user" ./lone.patched <<< "${program}" > actual
 diff -u <(echo 2) actual
+LONE_ROOT='' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
 HOME="${PWD}/user" LONE_LIB=lib LONE_DIR=modules ./lone.patched <<< "${program}" > actual
 diff -u <(echo 6) actual
+
+# Skip the entire entry even when dropping one component would find a module.
+LONE_DIR=modules ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+LONE_LIB=lib LONE_DIR='' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
 
 # Keep the original directory even when the program replaces it before import.
 cp -f "${LONE_BUILD}/lone" lone.patched
