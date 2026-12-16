@@ -1,0 +1,52 @@
+(import (lone unless set equal? when lambda print quote)
+        (linux arguments environment auxiliary-vector system-call)
+        (math > >= zero?)
+        (bytes new read-scalar))
+
+;; exit if not PID 1
+(set pid (system-call 'getpid))
+(unless (equal? pid 1) (system-call 'exit 1))
+
+(set F_GETFD 1)
+(set AT_FDCWD -100)
+(set O_RDRW_NOCTTY 258); O_RDWR | O_NOCTTY
+(set O_DIRECTORY 65536)
+
+;; check some file descriptors before opening
+(set input  (system-call 'fcntl 0 F_GETFD))
+(set output (system-call 'fcntl 1 F_GETFD))
+(set error  (system-call 'fcntl 2 F_GETFD))
+
+;; root can take fd 0 if Linux is given console=null
+(set root (system-call 'openat AT_FDCWD "/" O_DIRECTORY))
+
+;; report to first serial port
+(set serial (system-call 'openat AT_FDCWD "/dev/ttyS0" O_RDRW_NOCTTY))
+(when (>= serial 0) (system-call 'dup2 serial 1))
+
+(set report (lambda ((fields)) (print fields)))
+
+(report 'pid    pid)
+(report 'argv   arguments)
+(report 'envp   environment)
+(report 'auxv   auxiliary-vector)
+(report 'fds    input output error)
+(report 'root   root)
+(report 'serial serial)
+
+;; mount file systems!
+(report
+  'proc   (system-call 'mount "proc"  "/proc" "proc"  0 0)
+  '/sysfs (system-call 'mount "sysfs" "/sys"  "sysfs" 0 0))
+
+;; start and reap child processes
+(set child (system-call 'fork))
+(when (zero? child) (system-call 'exit 42))
+(report 'child child)
+(when (> child 0)
+  (set status (new 4))
+  (set reaped (system-call 'wait4 child status 0 0))
+  (report 'reaped reaped 'status (read-scalar status 'u32 0)))
+
+;; keep alive until user stops guest
+(system-call 'pause)
