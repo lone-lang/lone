@@ -19,6 +19,7 @@
 #include <lone/lisp/linux.h>
 #include <lone/lisp/segment.h>
 #include <lone/lisp/module.h>
+#include <lone/lisp/module/path.h>
 #include <lone/lisp/modules/intrinsic.h>
 
 /* ╭───────────────────────┨ LONE LISP ENTRY POINT ┠────────────────────────╮

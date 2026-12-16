@@ -454,8 +454,3 @@ LONE_LISP_PRIMITIVE(module_import)
 	lone_lisp_machine_push_value(lone, machine, lone_lisp_nil());
 	return 0;
 }
-
-void lone_lisp_module_path_push(struct lone_lisp *lone, int directory)
-{
-	lone_lisp_vector_push(lone, lone->modules.path, lone_lisp_integer_create(directory));
-}
