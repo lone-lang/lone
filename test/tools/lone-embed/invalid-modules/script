@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+for modules in '()' '42' '[]' '""'; do
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ modules %s }\n' "${modules}" > segment
+  lone-embed lone.patched segment
+
+  status=0
+  ./lone.patched < /dev/null || status=$?
+  if (( status != 255 )); then
+    >&2 printf 'modules %s exited %d, expected 255\n' "${modules}" "${status}"
+    exit 1
+  fi
+done

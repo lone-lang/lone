@@ -1,0 +1,25 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+cp "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{
+  modules {
+    (unused) "(import (lone print)) (print 0)"
+    (sample) "(import (lone print)) (print 2)"
+  }
+  program follows
+}
+
+(import (lone print))
+(print 1)
+(import (sample))
+(import (sample))
+(print 3)
+LISP
+lone-embed lone.patched segment
+
+./lone.patched < /dev/null > actual
+diff -u <(printf '1\n2\n3\n') actual

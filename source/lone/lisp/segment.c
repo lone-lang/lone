@@ -28,6 +28,17 @@ static struct lone_lisp_value read_descriptor(struct lone_lisp *lone,
 	return descriptor;
 }
 
+static struct lone_lisp_value read_field(struct lone_lisp *lone, struct lone_lisp_value descriptor,
+		char *name, lone_lisp_predicate_function is_valid)
+{
+	struct lone_lisp_value symbol = lone_lisp_intern_c_string(lone, name);
+	struct lone_lisp_optional_value field = lone_lisp_table_get_own(lone, descriptor, symbol);
+
+	if (!field.present) { return lone_lisp_nil(); }
+	if (!is_valid(lone, field.value)) { /* invalid descriptor field */ linux_exit(-1); }
+	return field.value;
+}
+
 static bool is_program_marker(struct lone_lisp *lone, struct lone_lisp_value value)
 {
 	return lone_lisp_is_identical(lone, value, lone_lisp_intern_c_string(lone, "follows"));
@@ -36,21 +47,14 @@ static bool is_program_marker(struct lone_lisp *lone, struct lone_lisp_value val
 bool lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
 		lone_elf_native_segment *segment, struct lone_lisp_reader *reader)
 {
-	struct lone_lisp_value descriptor, symbol, modules;
-	struct lone_lisp_optional_value program;
+	struct lone_lisp_value descriptor, modules, program;
 
 	descriptor = read_descriptor(lone, segment, reader);
 	if (lone_lisp_is_nil(descriptor)) { return false; }
 
-	symbol = lone_lisp_intern_c_string(lone, "modules");
-	modules = lone_lisp_table_get(lone, descriptor, symbol);
-
-	symbol = lone_lisp_intern_c_string(lone, "program");
-	program = lone_lisp_table_get_own(lone, descriptor, symbol);
-	if (program.present && !is_program_marker(lone, program.value)) {
-		/* invalid program marker */ linux_exit(-1);
-	}
+	modules = read_field(lone, descriptor, "modules", lone_lisp_is_table);
+	program = read_field(lone, descriptor, "program", is_program_marker);
 
 	lone->modules.embedded = modules;
-	return program.present;
+	return !lone_lisp_is_nil(program);
 }
