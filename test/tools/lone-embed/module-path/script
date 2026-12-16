@@ -11,6 +11,7 @@ write_module() {
 write_module . 1
 write_module user/lib/modules 2
 write_module system 3
+write_module $'user-\xff/lib/modules' 5
 
 # An explicit path replaces ".". The first directory with the module wins.
 program='(import (lone print) (sample origin)) (print origin)'
@@ -27,3 +28,5 @@ check_entry() {
 check_entry '"user/lib/modules"' 2
 check_entry '("user" "lib" "modules")' 2
 check_entry '("user/lib" "modules")' 2
+check_entry 'b"user-\xff/lib/modules"' 5
+check_entry '(b"user-\xff" "lib" b"modules")' 5

@@ -16,10 +16,12 @@ static bool is_valid_path_component(struct lone_lisp *lone, struct lone_lisp_val
 	struct lone_bytes bytes;
 	size_t i;
 
-	if (!lone_lisp_is_text(lone, component)) { /* not text */ return false; }
+	if (!lone_lisp_is_text(lone, component) && !lone_lisp_is_bytes(lone, component)) {
+		/* neither text nor bytes */ return false;
+	}
 
 	bytes = lone_lisp_bytes_of(lone, &component);
-	if (!bytes.count) { /* empty text */ return false; }
+	if (!bytes.count) { /* empty path component */ return false; }
 
 	for (i = 0; i < bytes.count; ++i) {
 		if (!bytes.pointer[i]) { return /* contains NUL */ false; }
