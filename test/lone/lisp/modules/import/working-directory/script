@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+for path in ./lone/modules ./.local/lib/lone/modules; do
+  mkdir -p "${path}/sample"
+  touch "${path}/sample/sample.ln"
+  (cd "${path}" && lone <<<'(import (sample))')
+done
+
+status=0
+lone <<<'(import (sample))' || status=$?
+if (( status != 255 )); then
+  >&2 printf 'import without a local sample package exited %d, expected 255\n' "${status}"
+  exit 1
+fi

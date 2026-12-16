@@ -45,14 +45,7 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 
 	lone_lisp_modules_intrinsic_initialize(&lone, argc, argv, envp, auxv);
 
-	lone_lisp_module_path_push_all(&lone, 4,
-
-		".",
-		"~/.lone/modules",
-		"~/.local/lib/lone/modules",
-		"/usr/lib/lone/modules"
-
-	);
+	lone_lisp_module_path_push_c_string(&lone, ".");
 
 	lone_lisp_modules_embedded_load(&lone, lone_auxiliary_vector_embedded_segment(auxv));
 
