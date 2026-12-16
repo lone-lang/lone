@@ -46,6 +46,10 @@ lone-embed lone.patched segment
 unset HOME LONE_ROOT LONE_LIB LONE_DIR
 HOME="${PWD}/user" ./lone.patched <<< "${program}" > actual
 diff -u <(echo 2) actual
+HOME="${PWD}/"$'user-\xff' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 5) actual
+LONE_ROOT="${PWD}/user" ./lone.patched <<< "${program}" > actual
+diff -u <(echo 2) actual
 HOME="${PWD}/user" LONE_LIB=lib LONE_DIR=modules ./lone.patched <<< "${program}" > actual
 diff -u <(echo 6) actual
 
