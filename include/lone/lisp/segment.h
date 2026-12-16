@@ -9,19 +9,19 @@
 #include <lone/lisp/types.h>
 
 struct lone_lisp_segment {
+	struct lone_lisp_value modules;
 	struct {
 		bool follows;
 		struct lone_lisp_reader reader;
 	} program;
 };
 
-/* Sets up a lone lisp interpreter given information
- * from the lone embedded segment descriptor table.
+/* Decodes the lone embedded segment descriptor table.
  * If { program follows } is present, the reader is
  * positioned at the embedded program and can easily
  * be used to evaluate it.
  */
-void lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
+void lone_lisp_segment_decode_descriptor(struct lone_lisp *lone,
 		struct lone_lisp_segment *segment,
 		lone_elf_native_segment *native_segment);
 

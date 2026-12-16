@@ -50,7 +50,7 @@ static bool is_program_marker(struct lone_lisp *lone, struct lone_lisp_value val
 	return lone_lisp_is_identical(lone, value, lone_lisp_intern_c_string(lone, "follows"));
 }
 
-void lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
+void lone_lisp_segment_decode_descriptor(struct lone_lisp *lone,
 		struct lone_lisp_segment *segment,
 		lone_elf_native_segment *native_segment)
 {
@@ -58,7 +58,7 @@ void lone_lisp_configure_from_embedded_segment(struct lone_lisp *lone,
 
 	descriptor = read_descriptor(lone, native_segment, &segment->program.reader);
 
-	lone->modules.embedded = read_field(lone, descriptor, "modules", lone_lisp_is_table);
+	segment->modules = read_field(lone, descriptor, "modules", lone_lisp_is_table);
 
 	program = read_field(lone, descriptor, "program", is_program_marker);
 	segment->program.follows = !lone_lisp_is_nil(program);

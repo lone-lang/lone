@@ -68,12 +68,13 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 	lone_lisp_modules_intrinsic_initialize(&lone, &parameters);
 
 	native_segment = lone_auxiliary_vector_embedded_segment(auxv);
-	lone_lisp_configure_from_embedded_segment(&lone, &segment, native_segment);
+	lone_lisp_segment_decode_descriptor(&lone, &segment, native_segment);
 
 	if (!segment.program.follows && would_reuse_descriptor(0)) {
 		return 0;
 	}
 
+	lone.modules.embedded = segment.modules;
 	lone_lisp_module_path_initialize(&lone);
 
 	if (segment.program.follows) {
