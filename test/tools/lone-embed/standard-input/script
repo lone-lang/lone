@@ -27,3 +27,7 @@ LISP
 lone-embed lone.patched segment
 ./lone.patched <<<'(import (lone print)) (print 42)' > actual
 diff -u <(echo 42) actual
+
+# With no program and no standard input, there is nothing to evaluate.
+lone 0<&-
+./lone.patched 0<&-

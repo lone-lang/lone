@@ -62,6 +62,11 @@ retry:
 	linux_exit(-1);
 }
 
+static bool would_reuse_descriptor(int fd)
+{
+	return linux_fcntl(fd, F_GETFD, 0) == -EBADF;
+}
+
 long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv)
 {
 	void *stack = __builtin_frame_address(0);
@@ -81,6 +86,10 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 			lone_auxiliary_vector_embedded_segment(auxv),
 			&reader
 		);
+
+	if (!program_follows && would_reuse_descriptor(0)) {
+		return 0;
+	}
 
 	add_module_directory(&lone, ".");
 
