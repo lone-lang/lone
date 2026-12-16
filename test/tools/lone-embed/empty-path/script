@@ -11,3 +11,16 @@ lone-embed lone.patched segment
 status=0
 ./lone.patched <<<'(import (sample origin))' || status=${?}
 test "${status}" = 255
+
+# Embedded and intrinsic modules still work. Descriptor 0 stays closed.
+cp -f "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{ path []
+  modules { (sample) "(import (lone set)) (set origin 2) (export origin)" }
+  program follows }
+(import (linux system-call) (lone print) (sample origin))
+(print origin (system-call "fcntl" 0 1))
+LISP
+lone-embed lone.patched segment
+(exec -c ./lone.patched 0<&-) > actual
+diff -u <(printf '2\n-9\n') actual
