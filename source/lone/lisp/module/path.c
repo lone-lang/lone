@@ -52,8 +52,22 @@ static int open_directory(struct lone_lisp *lone, struct lone_lisp_value compone
 
 int lone_lisp_module_path_open(struct lone_lisp *lone, struct lone_lisp_value entry)
 {
-	if (!is_valid_path_component(lone, entry)) { return -EINVAL; }
-	return open_directory(lone, lone_lisp_list_create(lone, entry, lone_lisp_nil()));
+	struct lone_lisp_value head, component;
+
+	if (lone_lisp_is_nil(entry)) { return -EINVAL; }
+
+	if (!lone_lisp_is_list(lone, entry)) {
+		if (!is_valid_path_component(lone, entry)) { return -EINVAL; }
+		return open_directory(lone, lone_lisp_list_create(lone, entry, lone_lisp_nil()));
+	}
+
+	for (head = entry; !lone_lisp_is_nil(head); head = lone_lisp_list_rest(lone, head)) {
+		if (!lone_lisp_is_list(lone, head)) { /* improper list */ return -EINVAL; }
+		component = lone_lisp_list_first(lone, head);
+		if (!is_valid_path_component(lone, component)) { return -EINVAL; }
+	}
+
+	return open_directory(lone, entry);
 }
 
 static void append_entry(struct lone_lisp *lone, struct lone_lisp_value entry)

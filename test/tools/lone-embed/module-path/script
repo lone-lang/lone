@@ -25,3 +25,5 @@ check_entry() {
 }
 
 check_entry '"user/lib/modules"' 2
+check_entry '("user" "lib" "modules")' 2
+check_entry '("user/lib" "modules")' 2
