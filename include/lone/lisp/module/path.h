@@ -5,8 +5,18 @@
 
 #include <lone/lisp/types.h>
 
+/* Open and retain file descriptors
+ * to all module search path directories.
+ * Meant to be called once at startup.
+ */
 void lone_lisp_module_path_initialize(struct lone_lisp *lone,
 		struct lone_lisp_value paths);
+
+/* Open one module search path directory.
+ * Returns a directory file descriptor
+ * or a negative errno.
+ */
+int lone_lisp_module_path_open(struct lone_lisp *lone, struct lone_lisp_value entry);
 
 /* Retain an open directory descriptor in search order. */
 void lone_lisp_module_path_append(struct lone_lisp *lone, int directory);

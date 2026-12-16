@@ -11,6 +11,23 @@ void lone_lisp_module_path_append(struct lone_lisp *lone, int directory)
 	lone_lisp_vector_push(lone, lone->modules.path, lone_lisp_integer_create(directory));
 }
 
+static bool is_valid_path_component(struct lone_lisp *lone, struct lone_lisp_value component)
+{
+	struct lone_bytes bytes;
+	size_t i;
+
+	if (!lone_lisp_is_text(lone, component)) { /* not text */ return false; }
+
+	bytes = lone_lisp_bytes_of(lone, &component);
+	if (!bytes.count) { /* empty text */ return false; }
+
+	for (i = 0; i < bytes.count; ++i) {
+		if (!bytes.pointer[i]) { return /* contains NUL */ false; }
+	}
+
+	return true;
+}
+
 static int open_directory(struct lone_lisp *lone, struct lone_lisp_value components)
 {
 	struct lone_lisp_value slash;
@@ -33,9 +50,15 @@ static int open_directory(struct lone_lisp *lone, struct lone_lisp_value compone
 	return (int) fd;
 }
 
+int lone_lisp_module_path_open(struct lone_lisp *lone, struct lone_lisp_value entry)
+{
+	if (!is_valid_path_component(lone, entry)) { return -EINVAL; }
+	return open_directory(lone, lone_lisp_list_create(lone, entry, lone_lisp_nil()));
+}
+
 static void append_entry(struct lone_lisp *lone, struct lone_lisp_value entry)
 {
-	int fd = open_directory(lone, lone_lisp_list_create(lone, entry, lone_lisp_nil()));
+	int fd = lone_lisp_module_path_open(lone, entry);
 
 	if (fd == -ENOENT) { return; }
 	if (fd < 0) { /* failed to open module directory */ linux_exit(-1); }
