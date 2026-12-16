@@ -370,6 +370,12 @@ run-test() {
   local time_limit="${5}"
   local pid
 
+  if [[ "${protocol}" != script && -f "${test_case}/script" ]]; then
+    >&2 printf 'Test %s has a script but uses the %s protocol\n' "${name}" "${protocol}"
+    tests["${name}"]=3
+    return
+  fi
+
   case "${protocol}" in
     standard)  test-executable "${name}" "${test_case}" "${executable}" "${time_limit}" & ;;
     lone/test) test-lone-test  "${name}" "${test_case}" "${executable}" "${time_limit}" & ;;

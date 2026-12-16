@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+# Without a protocol override the runner used to run lone on empty input.
+mkdir -p suite/example
+printf 'standard\n' > suite/protocol
+printf 'lone\n' > suite/executable
+printf '#!/usr/bin/bash\nexit 1\n' > suite/example/script
+chmod +x suite/example/script
+
+# Check both suite discovery and running one test by name.
+for name in '' example; do
+  status=0
+  "${LONE_TEST_SUITE}/../scripts/test.bash" suite "${LONE_BUILD}" "${name}" > report 2>&1 || status=$?
+  if [[ "${status}" != 1 || "$(< report)" != *'example has a script'* ]]; then
+    cat report >&2
+    exit 1
+  fi
+done
