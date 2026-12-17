@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+invalid_paths=(
+  '()'
+  '42'
+  '""'
+  'b""'
+  '".\0foo"'
+  'b".\0foo"'
+  '("." . "x")'
+  '[42]'
+  '[""]'
+  '[".\0foo"]'
+  '[()]'
+  '[(42)]'
+  '[("")]'
+  '[(".\0foo")]'
+  '[b""]'
+  '[b".\0foo"]'
+  '[("." b"")]'
+  '[(b".\0foo")]'
+  '[(LONE_ROOT 1)]'
+  '[("." LONE_ROOT "")]'
+  '[("." LONE_ROOT b"\0")]'
+  '[("." . "x")]'
+  '[("." 1)]'
+  '["segment"]'
+  '[("segment" "child")]'
+)
+
+unset LONE_ROOT
+for path in "${invalid_paths[@]}"; do
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ path %s program follows }\n' "${path}" > segment
+  lone-embed lone.patched segment
+
+  status=0
+  ./lone.patched < /dev/null || status=${?}
+  if (( status != 255 )); then
+    >&2 printf 'path %s exited %d, expected 255\n' "${path}" "${status}"
+    exit 1
+  fi
+done

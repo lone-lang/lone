@@ -1,0 +1,112 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+write_module() {
+  mkdir -p "${1}/sample"
+  printf '(import (lone set)) (set origin %d) (export origin)\n' "${2}" > "${1}/sample/sample.ln"
+}
+
+write_module . 1
+write_module user/lib/modules 2
+write_module system 3
+write_module '~' 4
+write_module $'user-\xff/lib/modules' 5
+write_module HOME/lib/modules 6
+write_module HOME/modules 7
+write_module HOME/lib 8
+write_module 'user/lib/modules:system' 9
+
+# An explicit path replaces ".". The first directory with the module wins.
+program='(import (lone print) (sample origin)) (print origin)'
+
+check_path() {
+  local path=${1} expected=${2}
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ path %s }\n' "${path}" > segment
+  lone-embed lone.patched segment
+  ./lone.patched <<< "${program}" > actual
+  diff -u <(echo "${expected}") actual
+}
+
+check_entry() {
+  check_path "[\"missing\" ${1} \"system\"]" "${2}"
+}
+
+check_path '"user/lib/modules"' 2
+check_path 'b"user-\xff/lib/modules"' 5
+ROOT='user' check_path '(ROOT "lib" "modules")' 2
+
+check_entry '"user/lib/modules"' 2
+check_entry '("user" "lib" "modules")' 2
+check_entry '("user/lib" "modules")' 2
+check_entry 'b"user-\xff/lib/modules"' 5
+check_entry '(b"user-\xff" "lib" b"modules")' 5
+
+# A symbol can supply one entry or the whole search path.
+unset ROOT LONE_PATH
+ROOT='user/lib/modules' check_entry ROOT 2
+ROOT='user/lib/modules' check_entry '(ROOT)' 2
+ROOT='' check_entry ROOT 3
+check_entry ROOT 3
+
+cp -f "${LONE_BUILD}/lone" lone.patched
+printf '%s\n' '{ path LONE_PATH }' > segment
+lone-embed lone.patched segment
+LONE_PATH='user/lib/modules:system' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 9) actual
+LONE_PATH=$'user-\xff/lib/modules' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 5) actual
+
+# An unset variable leaves the path empty even though "." contains sample.
+./lone.patched <<<'(import (lone print)) (print 42)' > actual
+diff -u <(echo 42) actual
+status=0
+./lone.patched <<< "${program}" || status=${?}
+test "${status}" = 255
+
+# Texts stay literal. Symbols can name variables at any position.
+cp -f "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{ path [("HOME" LONE_LIB LONE_DIR)
+        (HOME "lib/modules")
+        (LONE_ROOT b"lib" "modules")
+        "system"] }
+LISP
+lone-embed lone.patched segment
+
+unset HOME LONE_ROOT LONE_LIB LONE_DIR
+HOME="${PWD}/user" ./lone.patched <<< "${program}" > actual
+diff -u <(echo 2) actual
+HOME="${PWD}/"$'user-\xff' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 5) actual
+LONE_ROOT="${PWD}/user" ./lone.patched <<< "${program}" > actual
+diff -u <(echo 2) actual
+LONE_ROOT='' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+HOME="${PWD}/user" LONE_LIB=lib LONE_DIR=modules ./lone.patched <<< "${program}" > actual
+diff -u <(echo 6) actual
+
+# Skip the entire entry even when dropping one component would find a module.
+LONE_DIR=modules ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+LONE_LIB=lib LONE_DIR='' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 3) actual
+
+# Keep the original directory even when the program replaces it before import.
+cp -f "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{ path [("~")]
+  program follows }
+(import (linux system-call) (lone print))
+(print (system-call "renameat2" -100 "~" -100 "moved" 0))
+(print (system-call "renameat2" -100 "system" -100 "~" 0))
+(import (sample origin))
+(print origin)
+LISP
+lone-embed lone.patched segment
+HOME="${PWD}/system" ./lone.patched 0<&- > actual
+diff -u <(printf '0\n0\n4\n') actual

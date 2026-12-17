@@ -19,6 +19,7 @@
 #include <lone/lisp/linux.h>
 #include <lone/lisp/segment.h>
 #include <lone/lisp/module.h>
+#include <lone/lisp/module/path.h>
 #include <lone/lisp/modules/intrinsic.h>
 
 /* ╭───────────────────────┨ LONE LISP ENTRY POINT ┠────────────────────────╮
@@ -36,33 +37,6 @@
 
 #include <lone/architecture/linux/entry.c>
 
-static void add_module_directory(struct lone_lisp *lone, char *path)
-{
-	long fd;
-
-retry:
-	fd = linux_openat(
-		AT_FDCWD,
-		(unsigned char *) path,
-		O_PATH | O_DIRECTORY | O_CLOEXEC
-	);
-
-	if (fd >= 0) {
-		lone_lisp_module_path_push(lone, fd);
-		return;
-	} else {
-		switch (fd) {
-		case -ENOENT:  return;
-		case -EINTR:   goto retry;
-		case -ENOTDIR: break;
-		default:       break;
-		}
-	}
-
-	/* failed to open module directory */
-	linux_exit(-1);
-}
-
 static bool would_reuse_descriptor(int fd)
 {
 	return linux_fcntl(fd, F_GETFD, 0) == -EBADF;
@@ -71,10 +45,10 @@ static bool would_reuse_descriptor(int fd)
 long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv)
 {
 	struct lone_lisp_linux_process_parameters parameters;
-	struct lone_lisp_reader reader;
+	lone_elf_native_segment *native_segment;
+	struct lone_lisp_segment segment;
 	struct lone_system system;
 	struct lone_lisp lone;
-	bool program_follows;
 	void *stack;
 
 	stack = __builtin_frame_address(0);
@@ -93,24 +67,21 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 
 	lone_lisp_modules_intrinsic_initialize(&lone, &parameters);
 
-	program_follows =
-		lone_lisp_configure_from_embedded_segment(
-			&lone,
-			lone_auxiliary_vector_embedded_segment(auxv),
-			&reader
-		);
+	native_segment = lone_auxiliary_vector_embedded_segment(auxv);
+	lone_lisp_segment_decode_descriptor(&lone, &segment, native_segment);
 
-	if (!program_follows && would_reuse_descriptor(0)) {
+	if (!segment.program.follows && would_reuse_descriptor(0)) {
 		return 0;
 	}
 
-	add_module_directory(&lone, ".");
+	lone.modules.embedded = segment.modules;
+	lone_lisp_module_path_initialize(&lone, segment.path, parameters.environment);
 
-	if (program_follows) {
+	if (segment.program.follows) {
 		lone_lisp_module_load_from_reader(
 			&lone,
 			lone_lisp_module_null(&lone),
-			&reader
+			&segment.program.reader
 		);
 	} else {
 		lone_lisp_module_load_null_from_standard_input(&lone);
