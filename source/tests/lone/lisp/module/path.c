@@ -30,6 +30,9 @@ static LONE_TEST_FUNCTION(test_open_and_append)
 	lone_lisp_table_delete(lone, environment, key);
 	lone_test_assert_int_equal(suite, test, -ENOENT, lone_lisp_module_path_open(lone, entry, environment));
 
+	entry = lone_lisp_list_create(lone, dot, variable);
+	lone_test_assert_int_equal(suite, test, -EINVAL, lone_lisp_module_path_open(lone, entry, environment));
+
 	lone_lisp_module_path_append(lone, fd);
 	lone_test_assert_u64_equal(suite, test, 1, lone_lisp_vector_count(lone, lone->modules.path));
 	directory = lone_lisp_vector_get_value_at(lone, lone->modules.path, 0);
