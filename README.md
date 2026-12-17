@@ -40,9 +40,10 @@ To report a bug or send a patch, see [Contributing to Lone](CONTRIBUTING.md).
    - [x] Embedded ELF segment modules
  - Linux integration
    - [x] System calls
-   - [x] Process parameters (arguments, environment, auxiliary vector)
-   - [x] Loadable embedded ELF segment (`PT_LONE`)
+   - [x] [Process parameters](documentation/modules/linux/process-parameters.md) (arguments, environment, auxiliary vector)
+   - [x] [Loadable embedded ELF segment](documentation/tools/lone-embed/segment.md) (`PT_LONE`)
    - [x] Tools (`lone-embed`)
+   - [ ] [Bring up the entire system as PID 1](documentation/examples/init.md)
  - Runtime
    - [x] Step-based virtual machine
    - [x] Freestanding memory allocator
@@ -140,6 +141,8 @@ New tests can be created with:
         ├── hash/
         │   └── fnv_1a.h                   # Fowler–Noll–Vo hash function
         ├── lisp/
+        │   ├── module/
+        │   │   └── path.h                 # Module search path operations
         │   ├── modules/
         │   │   ├── intrinsic/
         │   │   │   ├── bytes.h            # Byte buffer manipulation
@@ -150,7 +153,6 @@ New tests can be created with:
         │   │   │   ├── table.h            # Table manipulation functions
         │   │   │   ├── text.h             # Text manipulation functions
         │   │   │   └── vector.h           # Vector manipulation functions
-        │   │   ├── embedded.h             # Embedded ELF segment modules
         │   │   └── intrinsic.h            # Bulk initializer for all built-in modules
         │   ├── definitions.h              # Lisp layer constants and macros
         │   ├── garbage_collector.h        # Mark-sweep-compact garbage collector
@@ -160,7 +162,7 @@ New tests can be created with:
         │   ├── module.h                   # Module loading and management
         │   ├── printer.h                  # Writes lone values into text
         │   ├── reader.h                   # Reads text into lone values
-        │   ├── segment.h                  # ELF segment handling
+        │   ├── segment.h                  # Embedded segment descriptor
         │   ├── types.h                    # Lisp type definitions and tags
         │   └── utilities.h               # Lisp utility functions
         ├── memory/
@@ -187,6 +189,8 @@ New tests can be created with:
     │   ├── hash/
     │   │   └── fnv_1a.c
     │   ├── lisp/
+    │   │   ├── module/
+    │   │   │   └── path.c
     │   │   ├── modules/
     │   │   │   ├── intrinsic/
     │   │   │   │   ├── bytes.c
@@ -197,7 +201,6 @@ New tests can be created with:
     │   │   │   │   ├── table.c
     │   │   │   │   ├── text.c
     │   │   │   │   └── vector.c
-    │   │   │   ├── embedded.c
     │   │   │   └── intrinsic.c
     │   │   ├── value/                     # Value type constructors and operations
     │   │   │   ├── bytes.c

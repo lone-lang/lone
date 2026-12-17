@@ -96,6 +96,17 @@ Lone runs directly on Linux without libc.
 No dependencies are allowed. Please keep
 the interpreter freestanding.
 
+Lone is supposed to be able to cope with extreme environments,
+such as [being booted as Linux's PID 1](documentation/examples/init.md).
+When suggesting or contributing changes and new features,
+please consider what happens if lone is the init system,
+if lone is in a non-standard Linux system that doesn't
+follow POSIX traditions, if there is no shell, if there
+is no `HOME` directory, if there are no "standard" file
+descriptors, and so on. Please attempt to rely on the
+fewest conventions possible. The goal is to rely _only_
+on Linux.
+
 I review one commit at a time. Keep commits small and focused.
 A series of commits that each change a single thing is better
 than one massive commit that changes thousands of lines.

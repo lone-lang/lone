@@ -1,3 +1,6 @@
+;; boot this example as PID 1 in an x86_64 Linux guest
+;; as described in the documentation/examples/init.md file
+
 (import (lone unless set equal? when lambda print quote)
         (linux arguments environment auxiliary-vector system-call)
         (math > >= zero?)
