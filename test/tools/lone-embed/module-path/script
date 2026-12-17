@@ -59,6 +59,13 @@ diff -u <(echo 9) actual
 LONE_PATH=$'user-\xff/lib/modules' ./lone.patched <<< "${program}" > actual
 diff -u <(echo 5) actual
 
+# An unset variable leaves the path empty even though "." contains sample.
+./lone.patched <<<'(import (lone print)) (print 42)' > actual
+diff -u <(echo 42) actual
+status=0
+./lone.patched <<< "${program}" || status=${?}
+test "${status}" = 255
+
 # Texts stay literal. Symbols can name variables at any position.
 cp -f "${LONE_BUILD}/lone" lone.patched
 cat > segment <<'LISP'
