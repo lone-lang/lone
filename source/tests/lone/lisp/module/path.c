@@ -26,6 +26,10 @@ static LONE_TEST_FUNCTION(test_open_and_append)
 	lone_test_assert_true(suite, test, linux_fstat(fd, &status) == 0 && S_ISDIR(status.st_mode));
 	lone_test_assert_u64_equal(suite, test, 0, lone_lisp_vector_count(lone, lone->modules.path));
 
+	/* opening the same entry must consult the environment again */
+	lone_lisp_table_delete(lone, environment, key);
+	lone_test_assert_int_equal(suite, test, -ENOENT, lone_lisp_module_path_open(lone, entry, environment));
+
 	lone_lisp_module_path_append(lone, fd);
 	lone_test_assert_u64_equal(suite, test, 1, lone_lisp_vector_count(lone, lone->modules.path));
 	directory = lone_lisp_vector_get_value_at(lone, lone->modules.path, 0);
