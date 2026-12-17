@@ -113,8 +113,10 @@ void lone_lisp_module_path_initialize(struct lone_lisp *lone,
 	struct lone_lisp_value entry;
 	size_t i;
 
-	if (lone_lisp_is_nil(paths)) {
-		append_entry(lone, lone_lisp_text_from_c_string(lone, "."), environment);
+	if (lone_lisp_is_nil(paths)) { paths = lone_lisp_text_from_c_string(lone, "."); }
+
+	if (!lone_lisp_is_vector(lone, paths)) {
+		append_entry(lone, paths, environment);
 		return;
 	}
 

@@ -45,6 +45,18 @@ static struct lone_lisp_value read_field(struct lone_lisp *lone, struct lone_lis
 	return field.value;
 }
 
+static bool is_populated_list(struct lone_lisp *lone, struct lone_lisp_value value)
+{
+	return lone_lisp_is_list(lone, value) && !lone_lisp_is_nil(value);
+}
+
+static bool is_module_path(struct lone_lisp *lone, struct lone_lisp_value value)
+{
+	return lone_lisp_is_vector(lone, value)
+	    || lone_lisp_has_bytes(lone, value)
+	    || is_populated_list(lone, value);
+}
+
 static bool is_program_marker(struct lone_lisp *lone, struct lone_lisp_value value)
 {
 	return lone_lisp_is_identical(lone, value, lone_lisp_intern_c_string(lone, "follows"));
@@ -59,7 +71,7 @@ void lone_lisp_segment_decode_descriptor(struct lone_lisp *lone,
 	descriptor = read_descriptor(lone, native_segment, &segment->program.reader);
 
 	segment->modules = read_field(lone, descriptor, "modules", lone_lisp_is_table);
-	segment->path = read_field(lone, descriptor, "path", lone_lisp_is_vector);
+	segment->path = read_field(lone, descriptor, "path", is_module_path);
 
 	program = read_field(lone, descriptor, "program", is_program_marker);
 	segment->program.follows = !lone_lisp_is_nil(program);

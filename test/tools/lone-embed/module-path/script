@@ -16,18 +16,27 @@ write_module $'user-\xff/lib/modules' 5
 write_module HOME/lib/modules 6
 write_module HOME/modules 7
 write_module HOME/lib 8
+write_module 'user/lib/modules:system' 9
 
 # An explicit path replaces ".". The first directory with the module wins.
 program='(import (lone print) (sample origin)) (print origin)'
 
-check_entry() {
-  local entry=${1} expected=${2}
+check_path() {
+  local path=${1} expected=${2}
   cp -f "${LONE_BUILD}/lone" lone.patched
-  printf '{ path ["missing" %s "system"] }\n' "${entry}" > segment
+  printf '{ path %s }\n' "${path}" > segment
   lone-embed lone.patched segment
   ./lone.patched <<< "${program}" > actual
   diff -u <(echo "${expected}") actual
 }
+
+check_entry() {
+  check_path "[\"missing\" ${1} \"system\"]" "${2}"
+}
+
+check_path '"user/lib/modules"' 2
+check_path 'b"user-\xff/lib/modules"' 5
+ROOT='user' check_path '(ROOT "lib" "modules")' 2
 
 check_entry '"user/lib/modules"' 2
 check_entry '("user" "lib" "modules")' 2
@@ -35,11 +44,20 @@ check_entry '("user/lib" "modules")' 2
 check_entry 'b"user-\xff/lib/modules"' 5
 check_entry '(b"user-\xff" "lib" b"modules")' 5
 
-unset ROOT
+# A symbol can supply one entry or the whole search path.
+unset ROOT LONE_PATH
 ROOT='user/lib/modules' check_entry ROOT 2
 ROOT='user/lib/modules' check_entry '(ROOT)' 2
 ROOT='' check_entry ROOT 3
 check_entry ROOT 3
+
+cp -f "${LONE_BUILD}/lone" lone.patched
+printf '%s\n' '{ path LONE_PATH }' > segment
+lone-embed lone.patched segment
+LONE_PATH='user/lib/modules:system' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 9) actual
+LONE_PATH=$'user-\xff/lib/modules' ./lone.patched <<< "${program}" > actual
+diff -u <(echo 5) actual
 
 # Texts stay literal. Symbols can name variables at any position.
 cp -f "${LONE_BUILD}/lone" lone.patched
