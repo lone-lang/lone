@@ -10,6 +10,7 @@
 
 struct lone_lisp_segment {
 	struct lone_lisp_value modules;
+	struct lone_lisp_value path;
 	struct {
 		bool follows;
 		struct lone_lisp_reader reader;

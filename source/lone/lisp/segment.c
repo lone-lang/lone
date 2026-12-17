@@ -59,6 +59,7 @@ void lone_lisp_segment_decode_descriptor(struct lone_lisp *lone,
 	descriptor = read_descriptor(lone, native_segment, &segment->program.reader);
 
 	segment->modules = read_field(lone, descriptor, "modules", lone_lisp_is_table);
+	segment->path = read_field(lone, descriptor, "path", lone_lisp_is_vector);
 
 	program = read_field(lone, descriptor, "program", is_program_marker);
 	segment->program.follows = !lone_lisp_is_nil(program);

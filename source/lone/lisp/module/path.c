@@ -36,7 +36,14 @@ retry:
 	linux_exit(-1);
 }
 
-void lone_lisp_module_path_initialize(struct lone_lisp *lone)
+void lone_lisp_module_path_initialize(struct lone_lisp *lone, struct lone_lisp_value paths)
 {
-	add_module_directory(lone, ".");
+	if (lone_lisp_is_nil(paths)) {
+		add_module_directory(lone, ".");
+		return;
+	}
+
+	if (lone_lisp_vector_count(lone, paths)) {
+		/* not implemented yet */ linux_exit(-1);
+	}
 }

@@ -75,7 +75,7 @@ long lone(int argc, char **argv, char **envp, struct lone_auxiliary_vector *auxv
 	}
 
 	lone.modules.embedded = segment.modules;
-	lone_lisp_module_path_initialize(&lone);
+	lone_lisp_module_path_initialize(&lone, segment.path);
 
 	if (segment.program.follows) {
 		lone_lisp_module_load_from_reader(
