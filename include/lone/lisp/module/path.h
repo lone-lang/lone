@@ -10,13 +10,16 @@
  * Meant to be called once at startup.
  */
 void lone_lisp_module_path_initialize(struct lone_lisp *lone,
-		struct lone_lisp_value paths);
+		struct lone_lisp_value paths, struct lone_lisp_value environment);
 
 /* Open one module search path directory.
  * Returns a directory file descriptor
- * or a negative errno.
+ * or a negative errno. Missing or empty
+ * environment variables have the same
+ * effect as a missing directory.
  */
-int lone_lisp_module_path_open(struct lone_lisp *lone, struct lone_lisp_value entry);
+int lone_lisp_module_path_open(struct lone_lisp *lone,
+		struct lone_lisp_value entry, struct lone_lisp_value environment);
 
 /* Retain an open directory descriptor in search order. */
 void lone_lisp_module_path_append(struct lone_lisp *lone, int directory);
