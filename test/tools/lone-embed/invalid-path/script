@@ -6,6 +6,20 @@ set -eu
 invalid_paths=(
   '()'
   '[42]'
+  '[""]'
+  '[".\0foo"]'
+  '[()]'
+  '[(42)]'
+  '[("")]'
+  '[(".\0foo")]'
+  '[b""]'
+  '[b".\0foo"]'
+  '[("." b"")]'
+  '[(b".\0foo")]'
+  '[("." . "x")]'
+  '[("." 1)]'
+  '["segment"]'
+  '[("segment" "child")]'
 )
 
 for path in "${invalid_paths[@]}"; do

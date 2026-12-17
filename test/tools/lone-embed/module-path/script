@@ -1,0 +1,48 @@
+#!/usr/bin/bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+write_module() {
+  mkdir -p "${1}/sample"
+  printf '(import (lone set)) (set origin %d) (export origin)\n' "${2}" > "${1}/sample/sample.ln"
+}
+
+write_module . 1
+write_module user/lib/modules 2
+write_module system 3
+write_module '~' 4
+write_module $'user-\xff/lib/modules' 5
+
+# An explicit path replaces ".". The first directory with the module wins.
+program='(import (lone print) (sample origin)) (print origin)'
+
+check_entry() {
+  local entry=${1} expected=${2}
+  cp -f "${LONE_BUILD}/lone" lone.patched
+  printf '{ path ["missing" %s "system"] }\n' "${entry}" > segment
+  lone-embed lone.patched segment
+  ./lone.patched <<< "${program}" > actual
+  diff -u <(echo "${expected}") actual
+}
+
+check_entry '"user/lib/modules"' 2
+check_entry '("user" "lib" "modules")' 2
+check_entry '("user/lib" "modules")' 2
+check_entry 'b"user-\xff/lib/modules"' 5
+check_entry '(b"user-\xff" "lib" b"modules")' 5
+
+# Keep the original directory even when the program replaces it before import.
+cp -f "${LONE_BUILD}/lone" lone.patched
+cat > segment <<'LISP'
+{ path [("~")]
+  program follows }
+(import (linux system-call) (lone print))
+(print (system-call "renameat2" -100 "~" -100 "moved" 0))
+(print (system-call "renameat2" -100 "system" -100 "~" 0))
+(import (sample origin))
+(print origin)
+LISP
+lone-embed lone.patched segment
+HOME="${PWD}/system" ./lone.patched 0<&- > actual
+diff -u <(printf '0\n0\n4\n') actual
