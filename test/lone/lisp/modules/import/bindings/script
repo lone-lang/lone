@@ -15,7 +15,7 @@ diff -u "${LONE_TEST_CASE}/output" actual
 for form in '(import (a later))' '(import prefixed (a later))' '(import (a))' '(export import)'; do
   printf '%s\n' "${form}" > b/b.ln
   status=0
-  lone <<<'(import (a))' || status=$?
+  lone <<<'(import (a))' || status=${?}
   if (( status != 255 )); then
     >&2 printf 'b/b.ln with %s exited %d, expected 255\n' "${form}" "${status}"
     exit 1

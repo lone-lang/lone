@@ -12,9 +12,9 @@ prefix="$([[ -d "${prefix}" ]] && cd "${prefix}" && pwd)"
 # work directories live in the build tree
 # since tempfs could be mounted noexec
 readonly tmp_root="${TMPDIR:-/dev/shm}/lone/test"
-readonly tmp="${tmp_root}/${prefix:+${prefix##*/}/}$$"
+readonly tmp="${tmp_root}/${prefix:+${prefix##*/}/}${$}"
 readonly work_directory="${prefix:+${prefix}/work}"
-readonly exec_work="${work_directory:+${work_directory}/$$}"
+readonly exec_work="${work_directory:+${work_directory}/${$}}"
 
 # recursively removes a path
 # rejects paths with .. in them

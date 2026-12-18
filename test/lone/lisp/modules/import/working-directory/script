@@ -10,7 +10,7 @@ for path in ./lone/modules ./.local/lib/lone/modules; do
 done
 
 status=0
-lone <<<'(import (sample))' || status=$?
+lone <<<'(import (sample))' || status=${?}
 if (( status != 255 )); then
   >&2 printf 'import without a local sample package exited %d, expected 255\n' "${status}"
   exit 1

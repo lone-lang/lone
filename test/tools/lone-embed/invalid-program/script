@@ -9,7 +9,7 @@ for program in '()' '42' '(0 . 1)' 'b"follows"' '"follows"' '""' 'other' '(follo
   lone-embed lone.patched segment
 
   status=0
-  ./lone.patched < /dev/null || status=$?
+  ./lone.patched < /dev/null || status=${?}
   if (( status != 255 )); then
     >&2 printf 'program %s exited %d, expected 255\n' "${program}" "${status}"
     exit 1
