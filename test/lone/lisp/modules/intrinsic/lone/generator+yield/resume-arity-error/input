@@ -1,0 +1,13 @@
+(import (lone print set intercept lambda quote generator)
+        (math +))
+
+(set g (generator (lambda () 17)))
+
+(print
+  (intercept
+    (('arity-error (lambda (args resume)
+                     (print args)
+                     (resume (+ 40 2)))))
+    (g 1 2)))
+
+(print (g))

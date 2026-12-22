@@ -1,0 +1,16 @@
+(import (lone print set intercept lambda quote control transfer)
+        (math +))
+
+(set k
+  (control
+    (+ 10 (transfer 0))
+    (lambda (v continuation) continuation)))
+
+(print
+  (intercept
+    (('arity-error (lambda (args resume)
+                     (print args)
+                     (resume (+ 40 2)))))
+    (k 1 2)))
+
+(print (k 3))
