@@ -1,0 +1,9 @@
+(import (lone print intercept lambda quote)
+        (math +))
+
+(print
+  (intercept
+    (('arity-error (lambda (extra resume)
+                     (print extra)
+                     (resume (+ 40 2)))))
+    ({} 1 2 3 4)))

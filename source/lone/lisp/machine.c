@@ -644,7 +644,7 @@ too_many_arguments:
 signal:
 	machine->list       = lone_lisp_list_build(lone, 2, &signal_tag, &signal_value);
 	machine->applicable = lone->modules.signal_primitive;
-	machine->step       = LONE_LISP_MACHINE_STEP_APPLY;
+	machine->step       = LONE_LISP_MACHINE_STEP_APPLICATION;
 	return true;
 
 operator_not_applicable:

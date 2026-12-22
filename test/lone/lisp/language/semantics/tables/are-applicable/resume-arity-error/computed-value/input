@@ -1,0 +1,17 @@
+(import (lone print intercept signal lambda quote)
+        (math +))
+
+(print
+  (intercept
+    (('arity-error (lambda (v resume) (resume 42))))
+    ({a 1 b 2})))
+
+(print
+  (intercept
+    (('arity-error (lambda (v resume) (resume (+ 40 2)))))
+    ({a 1 b 2})))
+
+(print
+  (intercept
+    (('arity-error (lambda (v resume) (resume (+ 40 2)))))
+    (signal 'arity-error ())))
