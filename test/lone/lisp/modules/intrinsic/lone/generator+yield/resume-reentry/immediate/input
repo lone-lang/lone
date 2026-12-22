@@ -1,0 +1,19 @@
+(import (lone print set intercept lambda quote generator finished?)
+        (math +))
+
+(set g (generator (lambda () (g))))
+
+(print
+  (intercept
+    (('generator-reentry (lambda (v resume) (resume (+ 40 2)))))
+    (+ 100 (g))))
+
+(print (finished? g))
+
+(set g (generator (lambda ()
+  (intercept
+    (('generator-reentry (lambda (v resume) (resume (+ 40 2)))))
+    (+ 100 (g))))))
+
+(print (g))
+(print (finished? g))
