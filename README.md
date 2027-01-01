@@ -51,6 +51,9 @@ To report a bug or send a patch, see [Contributing to Lone](CONTRIBUTING.md).
    - [x] Tagged value representation with inline small values
    - [x] FNV-1a hashing
 
+Lone exposes Linux system calls, but it does not currently include a graphics
+API, a window-system client, or GUI toolkit bindings.
+
 ## Building
 
 Lone is built with GNU Make.
